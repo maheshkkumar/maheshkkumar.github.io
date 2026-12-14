@@ -99,35 +99,12 @@ if (pubListEl) {
   }
 }
 
-// --- 3D tilt on the portrait (fine pointers only, no reduced motion) ---
-(function initTilt() {
-  const wrap = document.querySelector('.profile-photo');
-  const img = wrap?.querySelector('img');
-  if (!wrap || !img) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  const MAX = 9;
-  wrap.addEventListener('mousemove', (e) => {
-    const r = wrap.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    img.classList.add('tilting');
-    img.style.setProperty('--tilt-y', `${(px * MAX).toFixed(2)}deg`);
-    img.style.setProperty('--tilt-x', `${(-py * MAX).toFixed(2)}deg`);
-  });
-  wrap.addEventListener('mouseleave', () => {
-    img.classList.remove('tilting');
-    img.style.removeProperty('--tilt-x');
-    img.style.removeProperty('--tilt-y');
-  });
-})();
-
 // --- Footer year ---
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-// --- Linkify publication titles to their primary link (paper/project) ---
-document.querySelectorAll('.pub-item').forEach((item) => {
+// --- Linkify publication and thesis titles to their primary link ---
+document.querySelectorAll('.pub-item, .thesis-card').forEach((item) => {
   const title = item.querySelector('.pub-title');
   const primary = item.querySelector('.pub-meta a');
   if (!title || !primary || title.querySelector('a')) return;
