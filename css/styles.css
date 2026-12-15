@@ -8,6 +8,7 @@
   }
 
   html {
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
@@ -35,8 +36,8 @@
   }
 
   ::selection {
-    background: var(--accent-strong);
-    color: #fff;
+    background: var(--accent);
+    color: var(--bg);
   }
 
   :focus-visible {
@@ -76,6 +77,18 @@
     transition: background-color var(--transition-base), color var(--transition-base);
   }
 
+  /* Faint paper grain over the page background. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+    opacity: var(--grain-opacity);
+  }
+
   a {
     color: inherit;
     text-decoration: underline;
@@ -92,28 +105,36 @@
 @layer theme {
   :root {
     color-scheme: light;
-    --bg: #f5f0e4;
-    --text: #1e1811;
-    --text-secondary: #57503f;
-    --text-muted: #857a63;
-    --accent: #147838;
-    --accent-strong: #147838;
-    --accent-soft: rgb(20 120 56 / 0.08);
-    --rule: #e5ddc9;
-    --rule-strong: #cfc3a5;
+    --bg: #faf8f3;
+    --text: #1b1a17;
+    --text-secondary: #55524b;
+    --text-muted: #6f6b62;
+    --accent: #2b4c7e;
+    --accent-strong: #2b4c7e;
+    --accent-soft: rgb(43 76 126 / 0.07);
+    --rule: #e8e4da;
+    --rule-strong: #cfc9bb;
+    --duo-tint: #2b4c7e;
+    --duo-highlight: #f3f1ea;
+    --grain-opacity: 0.05;
+    --contour-opacity: 0.18;
   }
 
   [data-theme="dark"] {
     color-scheme: dark;
-    --bg: #12110e;
-    --text: #e9e9e4;
-    --text-secondary: #a9a9a1;
-    --text-muted: #71716a;
-    --accent: #86efac;
-    --accent-strong: #86efac;
-    --accent-soft: rgb(134 239 172 / 0.1);
-    --rule: #22221f;
-    --rule-strong: #3d3d37;
+    --bg: #121417;
+    --text: #e6e4df;
+    --text-secondary: #a8acb3;
+    --text-muted: #858a92;
+    --accent: #8fb3e8;
+    --accent-strong: #8fb3e8;
+    --accent-soft: rgb(143 179 232 / 0.1);
+    --rule: #23262b;
+    --rule-strong: #3a3f46;
+    --duo-tint: #8fb3e8;
+    --duo-highlight: #a9bcd9;
+    --grain-opacity: 0.07;
+    --contour-opacity: 0.22;
   }
 }
 
@@ -222,8 +243,36 @@
     gap: var(--space-8);
     align-items: start;
     padding: var(--space-12) 0 var(--space-8);
+    position: relative;
+    isolation: isolate;
   }
-  .profile-photo img {
+  /* Topographic contours traced from a depth map of the portrait. */
+  .profile::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -1rem;
+    right: -7rem;
+    width: 21rem;
+    aspect-ratio: 600 / 720;
+    background: var(--accent);
+    opacity: var(--contour-opacity);
+    pointer-events: none;
+    -webkit-mask-image: url("../images/portrait-contours.svg"), linear-gradient(to bottom, #000 45%, transparent 95%);
+    -webkit-mask-size: 100% 100%, 100% 100%;
+    -webkit-mask-composite: source-in;
+    mask-image: url("../images/portrait-contours.svg"), linear-gradient(to bottom, #000 45%, transparent 95%);
+    mask-size: 100% 100%, 100% 100%;
+    mask-composite: intersect;
+  }
+  .profile-photo {
+    display: grid;
+  }
+  .profile-photo > * {
+    grid-area: 1 / 1;
+  }
+  .profile-photo img,
+  .splat-canvas {
     width: 200px;
     height: 200px;
     object-fit: cover;
@@ -232,7 +281,17 @@
       0 1px 2px rgb(0 0 0 / 0.12),
       0 12px 32px -8px rgb(0 0 0 / 0.28);
   }
-  [data-theme="dark"] .profile-photo img {
+  .profile-photo img {
+    transition: opacity 500ms ease;
+  }
+  .profile-photo.splat-live img {
+    opacity: 0;
+  }
+  .splat-canvas {
+    cursor: crosshair;
+  }
+  [data-theme="dark"] .profile-photo img,
+  [data-theme="dark"] .splat-canvas {
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.4),
       0 12px 32px -8px rgb(0 0 0 / 0.6);
@@ -283,10 +342,12 @@
   }
 
   /* --- Publication rows with thumbnails --- */
+  /* Desktop: year | thumbnail | text. The year shows once per year group. */
   .pub-side {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
+    display: contents;
+  }
+  .pub-item.year-repeat .pub-year {
+    visibility: hidden;
   }
   .pub-thumb {
     width: 112px;
@@ -296,11 +357,38 @@
     background: var(--rule);
     flex-shrink: 0;
   }
+  .pub-thumb {
+    position: relative;
+    isolation: isolate;
+  }
   .pub-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     transition: transform var(--transition-base);
+  }
+  /* Monotone tint: 'color' blend keeps the image's light and dark but takes the accent's hue;
+     multiply then softens whites toward paper. Fades to full colour on hover.
+     (No CSS filter on the img: in Chromium it stops these blend layers from applying.) */
+  .pub-thumb::before,
+  .pub-thumb::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    transition: opacity 400ms ease;
+  }
+  .pub-thumb::before {
+    background: var(--duo-tint);
+    mix-blend-mode: color;
+  }
+  .pub-thumb::after {
+    background: var(--duo-highlight);
+    mix-blend-mode: multiply;
+  }
+  .pub-item:has(.pub-title a):hover .pub-thumb::before,
+  .pub-item:has(.pub-title a):hover .pub-thumb::after {
+    opacity: 0;
   }
   .pub-item:has(.pub-title a):hover .pub-thumb img {
     transform: scale(1.04);
@@ -308,7 +396,7 @@
 
   .pub-item {
     display: grid;
-    grid-template-columns: 112px 1fr;
+    grid-template-columns: 2.75rem 112px 1fr;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-3);
     margin: 0 calc(var(--space-3) * -1);
@@ -318,29 +406,53 @@
   .pub-item:has(.pub-title a):hover {
     background: var(--accent-soft);
   }
-  .pub-list:not(.show-older) .pub-item.is-older {
+  .pub-list.only-selected .pub-item:not([data-selected="true"]) {
     display: none;
   }
-  .older-toggle {
+  .pub-filter {
+    display: inline-flex;
+    padding: 2px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 0.78rem;
+  }
+  .pub-filter[hidden] {
+    display: none;
+  }
+  .pub-filter button {
+    padding: 0.2rem 0.75rem;
+    font: inherit;
+    font-weight: 500;
+    color: var(--text-secondary);
+    background: transparent;
+    border: none;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color var(--transition-fast), background-color var(--transition-fast);
+  }
+  .pub-filter button:hover {
+    color: var(--text);
+  }
+  .pub-filter button[aria-pressed="true"] {
+    color: var(--bg);
+    background: var(--accent);
+  }
+  .pub-filter-all {
     display: block;
     margin: var(--space-4) auto 0;
     padding: var(--space-2) var(--space-3);
-    font-family: var(--font-sans);
+    font: inherit;
     font-size: 0.83rem;
     color: var(--text-secondary);
     background: transparent;
     border: none;
     cursor: pointer;
-    transition: color var(--transition-fast);
   }
-  .older-toggle::after {
-    content: " ↓";
-  }
-  .older-toggle[aria-expanded="true"]::after {
-    content: " ↑";
-  }
-  .older-toggle:hover {
+  .pub-filter-all:hover {
     color: var(--accent);
+  }
+  .pub-filter-all[hidden] {
+    display: none;
   }
 
   .pub-year,
@@ -365,8 +477,9 @@
   }
   .pub-title a {
     text-decoration: underline;
-    text-decoration-color: var(--rule-strong);
-    text-underline-offset: 0.18em;
+    text-decoration-color: transparent;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
   }
   .pub-title a:hover {
     text-decoration-color: var(--accent);
@@ -435,6 +548,9 @@
     flex-direction: column;
   }
   .thesis-card {
+    display: grid;
+    grid-template-columns: 2.75rem 1fr;
+    column-gap: var(--space-4);
     padding: var(--space-4) var(--space-3);
     margin: 0 calc(var(--space-3) * -1);
     border-radius: 6px;
@@ -443,16 +559,23 @@
   .thesis-card:has(.pub-title a):hover {
     background: var(--accent-soft);
   }
-  .thesis-school {
-    font-size: 0.85rem;
-    font-weight: 600;
+  .thesis-card > * {
+    grid-column: 2;
   }
-  .thesis-year {
-    margin-bottom: var(--space-1);
+  .thesis-card > .thesis-year {
+    grid-column: 1;
+    grid-row: 1 / span 3;
+    padding-top: 2px;
+  }
+  .thesis-school {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--text-secondary);
   }
 
+
   .site-footer {
-    margin-top: var(--space-16);
+    margin-top: var(--space-8);
     padding-top: var(--space-4);
     border-top: 1px solid var(--rule);
     font-size: 0.75rem;
@@ -464,6 +587,12 @@
   }
   .site-footer a {
     text-decoration: none;
+  }
+  .colophon {
+    flex-basis: 100%;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 0.8rem;
   }
   .site-footer a:hover {
     color: var(--accent);
@@ -483,10 +612,20 @@
 }
 
 @media print {
-  .pub-list:not(.show-older) .pub-item.is-older {
-    display: grid;
+  body::before,
+  .profile::before,
+  .pub-thumb::before,
+  .pub-thumb::after {
+    display: none;
   }
-  .older-toggle,
+  .pub-list.only-selected .pub-item {
+    display: grid !important;
+  }
+  .pub-item.year-repeat .pub-year {
+    visibility: visible;
+  }
+  .pub-filter,
+  .pub-filter-all,
   .theme-toggle,
   .skip-link,
   .site-footer a {
@@ -511,6 +650,15 @@
   }
 }
 
+@media (min-width: 1280px) {
+  .profile::before {
+    top: 4.5rem;
+    right: -17rem;
+    width: 14rem;
+    opacity: calc(var(--contour-opacity) * 2);
+  }
+}
+
 @media (max-width: 560px) {
   .profile {
     grid-template-columns: 1fr;
@@ -518,14 +666,21 @@
     padding: var(--space-8) 0 var(--space-6);
     text-align: center;
   }
+  .profile::before {
+    top: 0;
+    right: 50%;
+    width: 15rem;
+    transform: translateX(50%);
+    opacity: var(--contour-opacity);
+  }
   .profile-text {
     text-align: center;
   }
   .profile-photo {
-    display: flex;
     justify-content: center;
   }
-  .profile-photo img {
+  .profile-photo img,
+  .splat-canvas {
     width: 140px;
     height: 140px;
   }
@@ -538,9 +693,13 @@
     padding-block: var(--space-5);
   }
   .pub-side {
+    display: flex;
     flex-direction: row;
     align-items: center;
     gap: var(--space-3);
+  }
+  .pub-item.year-repeat .pub-year {
+    visibility: visible;
   }
   .pub-thumb {
     width: 96px;

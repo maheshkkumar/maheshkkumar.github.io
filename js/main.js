@@ -3,7 +3,7 @@ const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-const THEME_COLORS = { dark: '#12110e', light: '#f5f0e4' };
+const THEME_COLORS = { dark: '#121417', light: '#faf8f3' };
 
 function applyTheme(next, persist = true) {
   root.setAttribute('data-theme', next);
@@ -74,29 +74,54 @@ if ('IntersectionObserver' in window && revealEls.length) {
   revealEls.forEach((el) => el.classList.add('visible'));
 }
 
-// --- Collapse older publications behind a toggle ---
+// --- Selected / All publications ---
 const pubListEl = document.getElementById('pub-list');
+const filterEl = document.querySelector('.pub-filter');
 if (pubListEl) {
-  const older = [...pubListEl.querySelectorAll('.pub-item')].filter((i) => +i.dataset.year < 2022);
-  if (older.length) {
-    older.forEach((i) => i.classList.add('is-older'));
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'older-toggle';
-    const update = () => {
-      const open = pubListEl.classList.contains('show-older');
-      btn.textContent = open ? 'Show fewer publications' : `Show older publications (${older.length})`;
-      btn.setAttribute('aria-expanded', String(open));
-    };
-    btn.addEventListener('click', () => {
-      pubListEl.classList.toggle('show-older');
-      // Hidden rows never intersected, so reveal them on expand.
-      older.forEach((i) => i.classList.add('visible'));
-      update();
+  const items = [...pubListEl.querySelectorAll('.pub-item')];
+
+  // Show each year once: hide the label on rows that repeat the previous visible year.
+  const markYears = () => {
+    let prev = null;
+    items.forEach((item) => {
+      if (getComputedStyle(item).display === 'none') return;
+      item.classList.toggle('year-repeat', item.dataset.year === prev);
+      prev = item.dataset.year;
     });
-    update();
-    pubListEl.after(btn);
+  };
+
+  const selectedCount = items.filter((i) => i.dataset.selected === 'true').length;
+  if (filterEl && selectedCount && selectedCount < items.length) {
+    const buttons = filterEl.querySelectorAll('button');
+    const allLink = document.createElement('button');
+    allLink.type = 'button';
+    allLink.className = 'pub-filter-all';
+    allLink.textContent = `Show all ${items.length} publications`;
+    pubListEl.after(allLink);
+
+    const setFilter = (mode) => {
+      pubListEl.classList.toggle('only-selected', mode === 'selected');
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === mode)));
+      allLink.hidden = mode !== 'selected';
+      // Rows hidden at load never intersected, so reveal them now.
+      if (mode === 'all') items.forEach((i) => i.classList.add('visible'));
+      markYears();
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
+    allLink.addEventListener('click', () => setFilter('all'));
+    filterEl.hidden = false;
+    setFilter('selected');
+  } else {
+    markYears();
   }
+}
+
+// --- Portrait as depth splats (loaded lazily; the <img> remains the fallback) ---
+const photoWrap = document.querySelector('.profile-photo');
+if (photoWrap && 'IntersectionObserver' in window) {
+  import('./splat-portrait.js')
+    .then((m) => m.initSplatPortrait(photoWrap))
+    .catch(() => { /* keep the plain photo */ });
 }
 
 // --- Footer year ---

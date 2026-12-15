@@ -47,7 +47,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,500..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:ital,opsz,wght@0,6..72,500..700;1,6..72,400..500&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="./css/academicons.min.css">
@@ -57,7 +57,7 @@
     <link rel="icon" type="image/png" sizes="32x32" href="favicon/favicon-32x32.png">
     <link rel="icon" type="image/png" sizes="16x16" href="favicon/favicon-16x16.png">
     <link rel="manifest" href="favicon/site.webmanifest">
-    <meta name="theme-color" content="#f5f0e4" id="meta-theme-color">
+    <meta name="theme-color" content="#faf8f3" id="meta-theme-color">
 
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-5BEE42XK8N"></script>
@@ -107,6 +107,10 @@
         <section class="section" id="publications" aria-labelledby="pubs-heading">
             <div class="section-header reveal">
                 <h2 class="section-title" id="pubs-heading">Publications</h2>
+                <div class="pub-filter" role="group" aria-label="Show publications" hidden>
+                    <button type="button" data-filter="selected" aria-pressed="true">Selected</button>
+                    <button type="button" data-filter="all" aria-pressed="false">All</button>
+                </div>
             </div>
 
             <div class="pub-list" id="pub-list">
@@ -136,7 +140,7 @@
                         <p class="pub-authors">Manik Dhingra, Yashesh Savani, <strong>Mahesh Reddy</strong>, Antoine Mercier, Jiahe Liu, and Guillaume Berger</p>
                         <p class="pub-venue">ECCV Workshop on <a href="https://foundgen-bio.github.io/eccv2026/">Foundation and Generative Models in Biometrics (FoundGen-Bio)</a></p>
                         <div class="pub-meta">
-                            <span class="pub-meta-soon">Paper coming soon</span>
+                            <a href="https://arxiv.org/abs/2610.39344" rel="noopener noreferrer">Paper</a>
                         </div>
                     </div>
                 </article>
@@ -383,6 +387,7 @@
         <footer class="site-footer">
             <span>© <span id="year">2026</span> Mahesh Reddy</span>
             <span><a href="#top">Back to top</a></span>
+            <p class="colophon">Set in Newsreader &amp; Inter. The portrait is 25,600 Gaussian splats lifted into 3D with a depth map estimated by Depth Anything V2; the contours behind the header trace the same map. Hover the photo to pull the splats apart.</p>
         </footer>
 
     </div>
