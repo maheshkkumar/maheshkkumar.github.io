@@ -117,7 +117,6 @@
     --duo-tint: #2b4c7e;
     --duo-highlight: #f3f1ea;
     --grain-opacity: 0.05;
-    --contour-opacity: 0.18;
   }
 
   [data-theme="dark"] {
@@ -134,7 +133,6 @@
     --duo-tint: #8fb3e8;
     --duo-highlight: #a9bcd9;
     --grain-opacity: 0.07;
-    --contour-opacity: 0.22;
   }
 }
 
@@ -243,36 +241,17 @@
     gap: var(--space-8);
     align-items: start;
     padding: var(--space-12) 0 var(--space-8);
-    position: relative;
-    isolation: isolate;
-  }
-  /* Topographic contours traced from a depth map of the portrait. */
-  .profile::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    top: -1rem;
-    right: -7rem;
-    width: 21rem;
-    aspect-ratio: 600 / 720;
-    background: var(--accent);
-    opacity: var(--contour-opacity);
-    pointer-events: none;
-    -webkit-mask-image: url("../images/portrait-contours.svg"), linear-gradient(to bottom, #000 45%, transparent 95%);
-    -webkit-mask-size: 100% 100%, 100% 100%;
-    -webkit-mask-composite: source-in;
-    mask-image: url("../images/portrait-contours.svg"), linear-gradient(to bottom, #000 45%, transparent 95%);
-    mask-size: 100% 100%, 100% 100%;
-    mask-composite: intersect;
   }
   .profile-photo {
     display: grid;
+    position: relative;
+    justify-self: start;
   }
   .profile-photo > * {
     grid-area: 1 / 1;
   }
   .profile-photo img,
-  .splat-canvas {
+  .portrait-canvas {
     width: 200px;
     height: 200px;
     object-fit: cover;
@@ -284,14 +263,11 @@
   .profile-photo img {
     transition: opacity 500ms ease;
   }
-  .profile-photo.splat-live img {
+  .profile-photo.portrait-live img {
     opacity: 0;
   }
-  .splat-canvas {
-    cursor: crosshair;
-  }
   [data-theme="dark"] .profile-photo img,
-  [data-theme="dark"] .splat-canvas {
+  [data-theme="dark"] .portrait-canvas {
     box-shadow:
       0 1px 2px rgb(0 0 0 / 0.4),
       0 12px 32px -8px rgb(0 0 0 / 0.6);
@@ -588,12 +564,6 @@
   .site-footer a {
     text-decoration: none;
   }
-  .colophon {
-    flex-basis: 100%;
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 0.8rem;
-  }
   .site-footer a:hover {
     color: var(--accent);
   }
@@ -613,7 +583,7 @@
 
 @media print {
   body::before,
-  .profile::before,
+  .portrait-canvas,
   .pub-thumb::before,
   .pub-thumb::after {
     display: none;
@@ -650,15 +620,6 @@
   }
 }
 
-@media (min-width: 1280px) {
-  .profile::before {
-    top: 4.5rem;
-    right: -17rem;
-    width: 14rem;
-    opacity: calc(var(--contour-opacity) * 2);
-  }
-}
-
 @media (max-width: 560px) {
   .profile {
     grid-template-columns: 1fr;
@@ -666,21 +627,14 @@
     padding: var(--space-8) 0 var(--space-6);
     text-align: center;
   }
-  .profile::before {
-    top: 0;
-    right: 50%;
-    width: 15rem;
-    transform: translateX(50%);
-    opacity: var(--contour-opacity);
-  }
   .profile-text {
     text-align: center;
   }
   .profile-photo {
-    justify-content: center;
+    justify-self: center;
   }
   .profile-photo img,
-  .splat-canvas {
+  .portrait-canvas {
     width: 140px;
     height: 140px;
   }

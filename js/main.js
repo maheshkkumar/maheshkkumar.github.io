@@ -116,11 +116,11 @@ if (pubListEl) {
   }
 }
 
-// --- Portrait as depth splats (loaded lazily; the <img> remains the fallback) ---
+// --- Portrait: wireframe/clay render to real photo (loaded lazily; the <img> remains the fallback) ---
 const photoWrap = document.querySelector('.profile-photo');
 if (photoWrap && 'IntersectionObserver' in window) {
-  import('./splat-portrait.js')
-    .then((m) => m.initSplatPortrait(photoWrap))
+  import('./sim2real-portrait.js')
+    .then((m) => m.initSim2RealPortrait(photoWrap))
     .catch(() => { /* keep the plain photo */ });
 }
 
