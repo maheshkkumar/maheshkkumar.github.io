@@ -436,6 +436,7 @@
 
       .mv-band { animation: art-snap 2s ease-in-out; }
       .mv-ghost { animation: art-light 2s ease-in-out; }
+      .mv-wipe { animation: art-wipe 3.2s ease-in-out; }
       .mv-person { animation: art-person 2.2s ease-in-out; }
       .mv-knob { animation: art-knob 2.2s ease-in-out; }
       .mv-track {
@@ -454,7 +455,7 @@
   }
 
   /* Inks: background, main, second, line. */
-  [data-art="neurender"] { --art-bg: #9ad2d6; --art-main: #e4483a; --art-second: #ffd35a; --art-ink: #1c2b4a; }
+  [data-art="neurender"] { --art-bg: #131640; --art-main: #ee7a28; --art-second: #ffc45a; --art-ink: #1b1746; }
   [data-art="magnifiq"] { --art-bg: #f6c39c; --art-main: #2f7f79; --art-second: #ffd65c; --art-ink: #1e2a44; }
   [data-art="pictureperfect"] { --art-bg: #f0b3b0; --art-main: #2a5fa5; --art-second: #f4bd4a; --art-ink: #3a1d3f; }
   [data-art="hexagen3d"] { --art-bg: #b5dccf; --art-main: #e8573f; --art-second: #f4b93c; --art-ink: #1d3350; }
@@ -701,6 +702,11 @@
 }
 @keyframes art-light {
   45%, 55% { opacity: 0; }
+}
+/* Before/after slider: all G-buffer, then all real, then back to half. */
+@keyframes art-wipe {
+  22%, 30% { transform: translateX(97px); }
+  66%, 82% { transform: translateX(-97px); }
 }
 @keyframes art-light-left {
   45%, 55% { opacity: 1; }
