@@ -394,6 +394,7 @@
   .art .lens { stroke: var(--art-ink); stroke-width: 5; }
   .art .lensh { stroke: var(--art-ink); stroke-width: 9; }
   .art .dash { stroke-dasharray: 3 4; }
+  .art .dash2 { stroke-dasharray: 2.5 3; }
   /* Stamps act out their paper once when pointed at, or when
      the title gets keyboard focus.
      On touch screens main.js adds .play as each stamp scrolls into view. */
@@ -403,8 +404,7 @@
       .mv-view { animation: art-lens-view 2.4s ease-in-out; }
       .mv-arrow { animation: art-nudge 0.5s ease-in-out; }
       .mv-walls,
-      .mv-roof,
-      .mv-heat {
+      .mv-roof {
         transform-box: fill-box;
         transform-origin: 50% 100%;
       }
@@ -417,11 +417,6 @@
       .mv-sun { animation: art-sun 2.4s ease-in-out; }
       .mv-lit-r { animation: art-light 2.4s ease-in-out; }
       .mv-lit-l { animation: art-light-left 2.4s ease-in-out; }
-      .mv-row { animation: art-hop 0.4s ease-in-out calc(var(--i) * 0.12s); }
-      .mv-heat {
-        transform-origin: center;
-        animation: art-grow 0.7s ease-out calc(0.45s + var(--i) * 0.25s) backwards;
-      }
 
       /* Shared moves; --d is the delay set on each element. */
       .mv-pop,
@@ -435,7 +430,6 @@
         transform-origin: 50% 100%;
       }
       .mv-pop { animation: art-grow 0.35s ease-out var(--d) backwards; }
-      .mv-in { animation: art-appear 0.8s ease-out var(--d) backwards; }
       .mv-up { animation: art-up 0.4s ease-out var(--d) backwards; }
       .mv-bar { animation: art-bar 0.45s ease-out var(--d) backwards; }
       .mv-beat { animation: art-beat 0.7s ease-in-out var(--d); }
@@ -710,9 +704,6 @@
 }
 @keyframes art-light-left {
   45%, 55% { opacity: 1; }
-}
-@keyframes art-hop {
-  50% { transform: translateY(-4px); }
 }
 @keyframes art-grow {
   from { opacity: 0; transform: scale(0); }
