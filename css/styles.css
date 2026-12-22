@@ -460,6 +460,7 @@
   }
 
   /* Inks: background, main, second, line. */
+  [data-art="neurender"] { --art-bg: #9ad2d6; --art-main: #e4483a; --art-second: #ffd35a; --art-ink: #1c2b4a; }
   [data-art="magnifiq"] { --art-bg: #f6c39c; --art-main: #2f7f79; --art-second: #ffd65c; --art-ink: #1e2a44; }
   [data-art="pictureperfect"] { --art-bg: #f0b3b0; --art-main: #2a5fa5; --art-second: #f4bd4a; --art-ink: #3a1d3f; }
   [data-art="hexagen3d"] { --art-bg: #b5dccf; --art-main: #e8573f; --art-second: #f4b93c; --art-ink: #1d3350; }
