@@ -3,7 +3,7 @@ const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-const THEME_COLORS = { dark: '#121417', light: '#faf8f3' };
+const THEME_COLORS = { dark: '#12110e', light: '#f5f0e4' };
 
 function applyTheme(next, persist = true) {
   root.setAttribute('data-theme', next);
@@ -54,7 +54,7 @@ if ('IntersectionObserver' in window && revealEls.length) {
   groups.forEach((items) => {
     if (items.length > 1) {
       items.forEach((el, i) => {
-        if (i > 0 && i <= 5 && !el.classList.contains('reveal-delay-1')) {
+        if (i > 0 && i <= 5) {
           el.style.transitionDelay = `${Math.min(i * 60, 300)}ms`;
         }
       });
@@ -108,20 +108,19 @@ if (pubListEl) {
       markYears();
     };
     buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
-    allLink.addEventListener('click', () => setFilter('all'));
+    allLink.addEventListener('click', (e) => {
+      setFilter('all');
+      // The button hides itself, so hand focus to the first newly shown paper.
+      // Only keyboard activation (detail 0) should scroll to it.
+      items.find((i) => i.dataset.selected !== 'true')
+        ?.querySelector('.pub-title a, .pub-meta a')
+        ?.focus({ preventScroll: e.detail > 0 });
+    });
     filterEl.hidden = false;
     setFilter('selected');
   } else {
     markYears();
   }
-}
-
-// --- Portrait: wireframe/clay render to real photo (loaded lazily; the <img> remains the fallback) ---
-const photoWrap = document.querySelector('.profile-photo');
-if (photoWrap && 'IntersectionObserver' in window) {
-  import('./sim2real-portrait.js')
-    .then((m) => m.initSim2RealPortrait(photoWrap))
-    .catch(() => { /* keep the plain photo */ });
 }
 
 // --- Footer year ---
