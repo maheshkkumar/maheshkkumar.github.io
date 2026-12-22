@@ -288,7 +288,7 @@
     flex-wrap: wrap;
     gap: var(--space-2) var(--space-3);
     margin-top: var(--space-4);
-    font-size: 0.83rem;
+    font-size: 0.85rem;
   }
   .profile-links a {
     color: var(--text-secondary);
@@ -377,7 +377,7 @@
   .art .n { fill: var(--art-night); }
   .art .p { fill: var(--art-paper); }
   .art .w3 { fill: var(--art-second); opacity: 0.55; }
-  .art :is(.sk, .sm, .sa, .sw, .sbg, .sn, .sp, .w-k, .w-w, .lens, .lensh) {
+  .art :is(.sk, .sm, .sa, .sw, .sn, .sp, .w-k, .w-w, .lens, .lensh) {
     fill: none;
     stroke-width: 2;
     stroke-linecap: round;
@@ -389,7 +389,6 @@
   .art .sw { stroke: var(--art-second); }
   .art .sn { stroke: var(--art-night); }
   .art .sp { stroke: var(--art-paper); }
-  .art .sbg { stroke: var(--art-bg); }
   .art .w-k { stroke: var(--art-ink); stroke-width: 4; }
   .art .w-w { stroke: var(--art-second); stroke-width: 4; }
   .art .lens { stroke: var(--art-ink); stroke-width: 5; }
@@ -501,7 +500,7 @@
     margin: var(--space-4) auto 0;
     padding: var(--space-2) var(--space-3);
     font: inherit;
-    font-size: 0.83rem;
+    font-size: 0.85rem;
     color: var(--text-secondary);
     background: transparent;
     border: none;
