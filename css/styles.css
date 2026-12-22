@@ -111,7 +111,6 @@
     --text-muted: #6b614c;
     --accent: #147838;
     --accent-strong: #147838;
-    --accent-soft: rgb(20 120 56 / 0.08);
     --rule: #e5ddc9;
     --rule-strong: #cfc3a5;
     --grain-opacity: 0.05;
@@ -127,7 +126,6 @@
     --text-muted: #85857d;
     --accent: #86efac;
     --accent-strong: #86efac;
-    --accent-soft: rgb(134 239 172 / 0.1);
     --rule: #22221f;
     --rule-strong: #3d3d37;
     --grain-opacity: 0.07;
@@ -251,12 +249,14 @@
   .profile-photo img {
     position: relative;
     width: 100%;
+    display: block;
     height: 100%;
     object-fit: cover;
-    /* Cutout portrait over the same halftone print as the paper stamps. */
+    /* Cutout portrait over the same halftone print as the paper stamps.
+       index.html picks a random --edition on each load; teal is the default. */
     background:
       radial-gradient(circle, rgb(29 51 80 / 0.12) 0.7px, transparent 1.1px) 0 0 / 4px 4px,
-      linear-gradient(160deg, #d3ebe3, #b5dccf 65%);
+      linear-gradient(160deg, color-mix(in srgb, #fff 38%, var(--edition, #b5dccf)), var(--edition, #b5dccf) 65%);
   }
   .profile-text h1 {
     font-family: var(--font-serif);
@@ -486,11 +486,6 @@
     gap: var(--space-4);
     padding: var(--space-4) var(--space-3);
     margin: 0 calc(var(--space-3) * -1);
-    border-radius: 6px;
-    transition: background-color var(--transition-fast);
-  }
-  .pub-item:has(.pub-title a):hover {
-    background: var(--accent-soft);
   }
   .pub-list.only-selected .pub-item:not([data-selected="true"]) {
     display: none;
@@ -547,21 +542,30 @@
     font-weight: 650;
     color: var(--text);
   }
-  /* Venue and links share one quiet line. */
+  /* Venue and links share one quiet line. Every link carries its dot in front;
+     the row is shifted left and clipped so a dot never shows at a line's edge. */
   .pub-foot {
+    --dot: 1.25rem;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
+    margin-left: calc(var(--dot) * -1);
+    clip-path: inset(-4px -4px -4px calc(var(--dot) - 4px));
+  }
+  .pub-venue {
+    padding-left: var(--dot);
+  }
+  .pub-meta > *::before {
+    content: "·";
+    display: inline-block;
+    width: var(--dot);
+    text-align: center;
+    color: var(--text-muted);
   }
   .pub-venue {
     font-size: 0.8rem;
     font-weight: 500;
     color: var(--text-secondary);
-  }
-  .pub-venue::after {
-    content: "·";
-    margin: 0 var(--space-2);
-    color: var(--text-muted);
   }
   .pub-venue a {
     text-decoration: none;
@@ -578,8 +582,7 @@
   }
 
   .pub-meta {
-    display: flex;
-    flex-wrap: wrap;
+    display: contents;
     font-size: 0.8rem;
   }
   .pub-meta a {
@@ -609,11 +612,6 @@
     font-size: 0.75rem;
     color: var(--text-muted);
     white-space: nowrap;
-  }
-  .pub-meta > * + *::before {
-    content: "·";
-    margin: 0 var(--space-2);
-    color: var(--text-muted);
   }
 
   .site-footer {
@@ -808,6 +806,9 @@
     grid-template-rows: auto 1fr;
     gap: 0 var(--space-3);
     padding-block: var(--space-4);
+  }
+  .pub-foot {
+    --dot: 1rem;
   }
   .pub-body {
     display: contents;

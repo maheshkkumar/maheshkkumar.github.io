@@ -48,6 +48,19 @@
         })();
     </script>
 
+    <!-- Print the portrait stamp in a different paper's colour on each load (before paint, so it never flashes) -->
+    <script>
+        (function () {
+            var editions = ['#b5dccf', '#f6c39c', '#cfbcec', '#f5d06a', '#9fcdec'];
+            var last = null;
+            try { last = localStorage.getItem('edition'); } catch (e) { /* private mode */ }
+            var choices = editions.filter(function (c) { return c !== last; });
+            var pick = choices[Math.floor(Math.random() * choices.length)];
+            document.documentElement.style.setProperty('--edition', pick);
+            try { localStorage.setItem('edition', pick); } catch (e) { /* private mode */ }
+        })();
+    </script>
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400..700&family=Newsreader:opsz,wght@6..72,500..700&display=swap" rel="stylesheet">
@@ -119,7 +132,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">MagnifiQ: Patch-aware Text Guided Progressive Upscaling for High-Resolution Image Restoration</p>
-                        <p class="pub-authors"><strong>Mahesh Reddy</strong>, Yashesh Savani, Antoine Mercier, Hong Cai, Fatih Porikli, and Guillaume Berger</p>
+                        <p class="pub-authors"><strong>Mahesh&nbsp;Reddy</strong>, Yashesh&nbsp;Savani, Antoine&nbsp;Mercier, Hong&nbsp;Cai, Fatih&nbsp;Porikli, and Guillaume&nbsp;Berger</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><a href="https://lovif-eccv2026-workshop.github.io/" title="ECCV Workshop on Low-Level Vision Frontiers (LoViF)" rel="noopener noreferrer">ECCV Workshop (LoViF)</a></p>
                             <div class="pub-meta">
@@ -136,7 +149,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">PicturePerfect: Diffusion-based Same-identity Facial Replacement</p>
-                        <p class="pub-authors">Manik Dhingra, Yashesh Savani, <strong>Mahesh Reddy</strong>, Antoine Mercier, Jiahe Liu, and Guillaume Berger</p>
+                        <p class="pub-authors">Manik&nbsp;Dhingra, Yashesh&nbsp;Savani, <strong>Mahesh&nbsp;Reddy</strong>, Antoine&nbsp;Mercier, Jiahe&nbsp;Liu, and Guillaume&nbsp;Berger</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><a href="https://foundgen-bio.github.io/eccv2026/" title="ECCV Workshop on Foundation and Generative Models in Biometrics (FoundGen-Bio)" rel="noopener noreferrer">ECCV Workshop (FoundGen-Bio)</a></p>
                             <div class="pub-meta">
@@ -153,7 +166,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">HexaGen3D: StableDiffusion is just one step away from Fast and Diverse Text-to-3D Generation</p>
-                        <p class="pub-authors">Antoine Mercier, Ramin Nakhli, <strong>Mahesh Reddy</strong>, Rajeev Yasarla, Hong Cai, Fatih Porikli, and Guillaume Berger</p>
+                        <p class="pub-authors">Antoine&nbsp;Mercier, Ramin&nbsp;Nakhli, <strong>Mahesh&nbsp;Reddy</strong>, Rajeev&nbsp;Yasarla, Hong&nbsp;Cai, Fatih&nbsp;Porikli, and Guillaume&nbsp;Berger</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="IEEE/CVF Winter Conference on Applications of Computer Vision">WACV</abbr></p>
                             <div class="pub-meta">
@@ -170,7 +183,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Scale-Invariant Monocular Depth Estimation via SSI Depth</p>
-                        <p class="pub-authors">S. Mahdi H. Miangoleh, <strong>Mahesh Reddy</strong>, and Yağız Aksoy</p>
+                        <p class="pub-authors">S.&nbsp;Mahdi&nbsp;H.&nbsp;Miangoleh, <strong>Mahesh&nbsp;Reddy</strong>, and Yağız&nbsp;Aksoy</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><a href="https://s2024.siggraph.org/program/technical-papers/" rel="noopener noreferrer">SIGGRAPH</a></p>
                             <div class="pub-meta">
@@ -190,7 +203,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">EdgeRelight360: Text-Conditioned 360-Degree HDR Image Generation for Real-Time On-Device Video Portrait Relighting</p>
-                        <p class="pub-authors">Min-Hui Lin*, <strong>Mahesh Reddy*</strong>, Guillaume Berger, Michel Sarkis, Fatih Porikli, and Ning Bi <span class="pub-note">(* equal contribution)</span></p>
+                        <p class="pub-authors">Min-Hui&nbsp;Lin*, <strong>Mahesh&nbsp;Reddy*</strong>, Guillaume&nbsp;Berger, Michel&nbsp;Sarkis, Fatih&nbsp;Porikli, and Ning&nbsp;Bi <span class="pub-note">(* equal contribution)</span></p>
                         <div class="pub-foot">
                             <p class="pub-venue"><a href="https://cvpr24-edge.github.io/" title="CVPR Workshop on Efficient and On-Device Generation (EDGE)" rel="noopener noreferrer">CVPR Workshop (EDGE)</a></p>
                             <div class="pub-meta">
@@ -208,7 +221,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Datamoshing with Optical Flow</p>
-                        <p class="pub-authors">Chris Careaga, <strong>Mahesh Reddy</strong>, and Yağız Aksoy</p>
+                        <p class="pub-authors">Chris&nbsp;Careaga, <strong>Mahesh&nbsp;Reddy</strong>, and Yağız&nbsp;Aksoy</p>
                         <div class="pub-foot">
                             <p class="pub-venue">SIGGRAPH Asia Posters</p>
                             <div class="pub-meta">
@@ -227,7 +240,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Interactive Editing of Monocular Depth</p>
-                        <p class="pub-authors">Obumneme Stanley Dukor, S. Mahdi H. Miangoleh, <strong>Mahesh Reddy</strong>, Long Mai, and Yağız Aksoy</p>
+                        <p class="pub-authors">Obumneme&nbsp;Stanley&nbsp;Dukor, S.&nbsp;Mahdi&nbsp;H.&nbsp;Miangoleh, <strong>Mahesh&nbsp;Reddy</strong>, Long&nbsp;Mai, and Yağız&nbsp;Aksoy</p>
                         <div class="pub-foot">
                             <p class="pub-venue">SIGGRAPH Posters</p>
                             <div class="pub-meta">
@@ -246,7 +259,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">AdaCrowd: Unlabeled Scene Adaptation for Crowd Counting</p>
-                        <p class="pub-authors"><strong>Mahesh Reddy</strong>, Mrigank Rochan, Yiwei Lu, and Yang Wang</p>
+                        <p class="pub-authors"><strong>Mahesh&nbsp;Reddy</strong>, Mrigank&nbsp;Rochan, Yiwei&nbsp;Lu, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="IEEE Transactions on Multimedia">IEEE TMM</abbr></p>
                             <div class="pub-meta">
@@ -264,7 +277,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Sentence Guided Temporal Modulation for Dynamic Video Thumbnail Generation</p>
-                        <p class="pub-authors">Mrigank Rochan, <strong>Mahesh Reddy</strong>, and Yang Wang</p>
+                        <p class="pub-authors">Mrigank&nbsp;Rochan, <strong>Mahesh&nbsp;Reddy</strong>, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="British Machine Vision Conference">BMVC</abbr></p>
                             <div class="pub-meta">
@@ -281,7 +294,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Adaptive Video Highlight Detection by Learning from User History</p>
-                        <p class="pub-authors">Mrigank Rochan, <strong>Mahesh Reddy</strong>, Linwei Ye, and Yang Wang</p>
+                        <p class="pub-authors">Mrigank&nbsp;Rochan, <strong>Mahesh&nbsp;Reddy</strong>, Linwei&nbsp;Ye, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="European Conference on Computer Vision">ECCV</abbr></p>
                             <div class="pub-meta">
@@ -299,7 +312,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Few-Shot Scene-Adaptive Anomaly Detection</p>
-                        <p class="pub-authors">Yiwei Lu, Frank Yu, <strong>Mahesh Reddy</strong>, and Yang Wang</p>
+                        <p class="pub-authors">Yiwei&nbsp;Lu, Frank&nbsp;Yu, <strong>Mahesh&nbsp;Reddy</strong>, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="European Conference on Computer Vision">ECCV</abbr> <span class="spotlight">(Spotlight)</span></p>
                             <div class="pub-meta">
@@ -317,7 +330,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Few-Shot Scene Adaptive Crowd Counting Using Meta-Learning</p>
-                        <p class="pub-authors"><strong>Mahesh Reddy</strong>, Mohammad Hossain, Mrigank Rochan, and Yang Wang</p>
+                        <p class="pub-authors"><strong>Mahesh&nbsp;Reddy</strong>, Mohammad&nbsp;Hossain, Mrigank&nbsp;Rochan, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="IEEE/CVF Winter Conference on Applications of Computer Vision">WACV</abbr></p>
                             <div class="pub-meta">
@@ -336,7 +349,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Domain Adaptation in Crowd Counting</p>
-                        <p class="pub-authors">Mohammad Hossain, <strong>Mahesh Reddy</strong>, Kevin Cannons, Zhan Xu, and Yang Wang</p>
+                        <p class="pub-authors">Mohammad&nbsp;Hossain, <strong>Mahesh&nbsp;Reddy</strong>, Kevin&nbsp;Cannons, Zhan&nbsp;Xu, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="Canadian Conference on Computer and Robot Vision">CRV</abbr></p>
                             <div class="pub-meta">
@@ -353,7 +366,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">One-Shot Scene-Specific Crowd Counting</p>
-                        <p class="pub-authors">Mohammad Hossain, <strong>Mahesh Reddy</strong>, Mehrdad Hosseinzadeh, Omit Chanda, and Yang Wang</p>
+                        <p class="pub-authors">Mohammad&nbsp;Hossain, <strong>Mahesh&nbsp;Reddy</strong>, Mehrdad&nbsp;Hosseinzadeh, Omit&nbsp;Chanda, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="British Machine Vision Conference">BMVC</abbr></p>
                             <div class="pub-meta">
@@ -370,7 +383,7 @@
                     </div>
                     <div class="pub-body">
                         <p class="pub-title">Future Frame Prediction Using Convolutional VRNN for Anomaly Detection</p>
-                        <p class="pub-authors">Yiwei Lu, <strong>Mahesh Reddy</strong>, Seyed shahabeddin Nabavi, and Yang Wang</p>
+                        <p class="pub-authors">Yiwei&nbsp;Lu, <strong>Mahesh&nbsp;Reddy</strong>, Seyed&nbsp;shahabeddin&nbsp;Nabavi, and Yang&nbsp;Wang</p>
                         <div class="pub-foot">
                             <p class="pub-venue"><abbr title="IEEE International Conference on Advanced Video and Signal-based Surveillance">AVSS</abbr></p>
                             <div class="pub-meta">
