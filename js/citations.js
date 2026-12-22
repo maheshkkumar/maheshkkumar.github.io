@@ -1,5 +1,14 @@
 // BibTeX per paper, keyed by the stamp's data-art. Author names follow each published record.
 export const citations = {
+  'neurender': `@misc{reddy2026neurender,
+  title = {{NeuRender: Photorealistic Generative Rendering from Engine Signals}},
+  author = {Mahesh Reddy and Puria Azadi Moghadam and Ramin Nakhli and Ruan Erasmus and Antoine Mercier and Fatih Porikli and Guillaume Berger},
+  year = {2026},
+  eprint = {2612.31579},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.31579}
+}`,
   'magnifiq': `@inproceedings{reddy2026magnifiq,
   title = {{MagnifiQ: Patch-aware Text Guided Progressive Upscaling for High-Resolution Image Restoration}},
   author = {Mahesh Reddy and Yashesh Savani and Antoine Mercier and Hong Cai and Fatih Porikli and Guillaume Berger},
