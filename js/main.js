@@ -127,8 +127,8 @@ if (pubListEl) {
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-// --- Linkify publication and thesis titles to their primary link ---
-document.querySelectorAll('.pub-item, .thesis-card').forEach((item) => {
+// --- Link each title and stamp to the row's primary link ---
+document.querySelectorAll('.pub-item').forEach((item) => {
   const title = item.querySelector('.pub-title');
   const primary = item.querySelector('.pub-meta a');
   if (!title || !primary || title.querySelector('a')) return;
@@ -137,4 +137,27 @@ document.querySelectorAll('.pub-item, .thesis-card').forEach((item) => {
   link.rel = 'noopener noreferrer';
   link.textContent = title.textContent;
   title.replaceChildren(link);
+
+  // Mouse/touch shortcut only: the title already provides the keyboard stop.
+  const art = item.querySelector('.pub-thumb .art');
+  if (art) {
+    const stampLink = document.createElement('a');
+    stampLink.href = primary.href;
+    stampLink.rel = 'noopener noreferrer';
+    stampLink.tabIndex = -1;
+    art.replaceWith(stampLink);
+    stampLink.append(art);
+  }
 });
+
+// --- Touch screens have no hover: play each stamp once as it scrolls into view ---
+if ('IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
+  const stampObs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.closest('.pub-item').classList.add('play');
+      stampObs.unobserve(e.target);
+    });
+  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.pub-item .pub-thumb').forEach((el) => stampObs.observe(el));
+}

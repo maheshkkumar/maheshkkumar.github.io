@@ -237,24 +237,23 @@
   /* --- Compact hero --- */
   .profile {
     display: grid;
-    grid-template-columns: 216px 1fr;
+    grid-template-columns: 200px 1fr;
     gap: var(--space-8);
     align-items: start;
     padding: var(--space-12) 0 var(--space-8);
   }
-  .profile-photo img {
+  /* The portrait is a stamp too; it shares its frame with .pub-thumb below. */
+  .profile-photo {
+    --stamp-border: 8px;
     width: 200px;
-    height: 200px;
-    object-fit: cover;
-    border-radius: 50%;
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.12),
-      0 12px 32px -8px rgb(0 0 0 / 0.28);
+    height: 240px;
+    transform: rotate(-2deg);
   }
-  [data-theme="dark"] .profile-photo img {
-    box-shadow:
-      0 1px 2px rgb(0 0 0 / 0.4),
-      0 12px 32px -8px rgb(0 0 0 / 0.6);
+  .profile-photo img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
   }
   .profile-text h1 {
     font-family: var(--font-serif);
@@ -311,16 +310,20 @@
   }
   /* Each paper is a postage stamp: perforated paper around a two-ink print.
      Width and height must be multiples of 8px so the perforations meet at the corners. */
+  .profile-photo,
   .pub-thumb {
-    --stamp-border: 6px;
     position: relative;
-    width: 160px;
-    height: 104px;
     padding: var(--stamp-border);
     flex-shrink: 0;
     filter: drop-shadow(0 1px 1.5px var(--stamp-shadow));
+  }
+  .pub-thumb {
+    --stamp-border: 6px;
+    width: 160px;
+    height: 104px;
     transition: transform var(--transition-base);
   }
+  .profile-photo::before,
   .pub-thumb::before {
     content: "";
     position: absolute;
@@ -334,6 +337,12 @@
   }
   .pub-item:has(.pub-title a):hover .pub-thumb {
     transform: rotate(-2deg) scale(1.04);
+  }
+
+  .pub-thumb a {
+    position: relative;
+    display: block;
+    height: 100%;
   }
 
   /* Paper art: inline SVGs; each paper sets its own inks below. */
@@ -383,6 +392,71 @@
   .art .lens { stroke: var(--art-ink); stroke-width: 5; }
   .art .lensh { stroke: var(--art-ink); stroke-width: 9; }
   .art .dash { stroke-dasharray: 3 4; }
+  /* Stamps act out their paper once on hover or keyboard focus.
+     On touch screens main.js adds .play as each stamp scrolls into view. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pub-item:is(:hover, :focus-within, .play) .art {
+      .mv-lens { animation: art-lens 2.4s ease-in-out; }
+      .mv-view { animation: art-lens-view 2.4s ease-in-out; }
+      .mv-arrow { animation: art-nudge 0.5s ease-in-out; }
+      .mv-walls,
+      .mv-roof,
+      .mv-heat {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      .mv-walls { animation: art-rise 1.3s ease-out; }
+      .mv-roof { animation: art-drop 1.3s ease-out; }
+      .mv-depth :is(.mv-near, .mv-mid, .mv-far) { animation: art-appear 0.7s ease-out backwards; }
+      .mv-depth .mv-near { animation-delay: 0.1s; }
+      .mv-depth .mv-mid { animation-delay: 0.45s; }
+      .mv-depth .mv-far { animation-delay: 0.8s; }
+      .mv-sun { animation: art-sun 2.4s ease-in-out; }
+      .mv-lit-r { animation: art-light 2.4s ease-in-out; }
+      .mv-lit-l { animation: art-light-left 2.4s ease-in-out; }
+      .mv-row { animation: art-hop 0.4s ease-in-out calc(var(--i) * 0.12s); }
+      .mv-heat {
+        transform-origin: center;
+        animation: art-grow 0.7s ease-out calc(0.45s + var(--i) * 0.25s) backwards;
+      }
+
+      /* Shared moves; --d is the delay set on each element. */
+      .mv-pop,
+      .mv-beat {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+      .mv-bar,
+      .mv-person {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+      }
+      .mv-pop { animation: art-grow 0.35s ease-out var(--d) backwards; }
+      .mv-in { animation: art-appear 0.8s ease-out var(--d) backwards; }
+      .mv-up { animation: art-up 0.4s ease-out var(--d) backwards; }
+      .mv-bar { animation: art-bar 0.45s ease-out var(--d) backwards; }
+      .mv-beat { animation: art-beat 0.7s ease-in-out var(--d); }
+
+      .mv-band { animation: art-snap 2s ease-in-out; }
+      .mv-ghost { animation: art-light 2s ease-in-out; }
+      .mv-person { animation: art-person 2.2s ease-in-out; }
+      .mv-knob { animation: art-knob 2.2s ease-in-out; }
+      .mv-track {
+        transform-origin: 30px 86px;
+        animation: art-track 2.2s ease-in-out;
+      }
+      .mv-playhead { animation: art-playhead 1.1s ease-in-out; }
+      .mv-ride { animation: art-ride 1s ease-out; }
+      .mv-fan { animation: art-fan 0.6s ease-out; }
+      .mv-beam {
+        transform-origin: 34px 28px;
+        animation: art-beam 0.8s ease-out;
+      }
+      .mv-draw path { animation: art-draw 1.7s ease-in-out; }
+      .mv-ruler { animation: art-ruler 0.6s ease-out 1.2s backwards; }
+    }
+  }
+
   /* Inks: background, main, second, line. */
   [data-art="magnifiq"] { --art-bg: #f6c39c; --art-main: #2f7f79; --art-second: #ffd65c; --art-ink: #1e2a44; }
   [data-art="pictureperfect"] { --art-bg: #f0b3b0; --art-main: #2a5fa5; --art-second: #f4bd4a; --art-ink: #3a1d3f; }
@@ -399,6 +473,9 @@
   [data-art="cc-da"] { --art-bg: #fbd588; --art-main: #7fe0c8; --art-second: #f08a24; --art-ink: #262a5a; }
   [data-art="os-ss-cc"] { --art-bg: #9ccfba; --art-main: #c7382f; --art-second: #f9dc6b; --art-ink: #1f3a3a; }
   [data-art="ffp-ad"] { --art-bg: #c2bfec; --art-main: #3b3fb8; --art-second: #ef5b2b; --art-ink: #221f4a; }
+
+  [data-art="sfu-thesis"] { --art-bg: #b9dbe6; --art-main: #23805a; --art-second: #ffc94d; --art-ink: #1f2f4d; }
+  [data-art="uofm-thesis"] { --art-bg: #f2b79a; --art-main: #d8432f; --art-second: #ffd65c; --art-ink: #3a1f45; }
 
   .pub-item {
     display: grid;
@@ -461,8 +538,7 @@
     display: none;
   }
 
-  .pub-year,
-  .thesis-year {
+  .pub-year {
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -541,31 +617,6 @@
     color: var(--rule-strong);
   }
 
-  /* --- Theses as plain rows --- */
-  .thesis-grid {
-    display: flex;
-    flex-direction: column;
-  }
-  .thesis-card {
-    display: grid;
-    grid-template-columns: 2.75rem 1fr;
-    column-gap: var(--space-4);
-    padding: var(--space-4) var(--space-3);
-    margin: 0 calc(var(--space-3) * -1);
-    border-radius: 6px;
-    transition: background-color var(--transition-fast);
-  }
-  .thesis-card:has(.pub-title a):hover {
-    background: var(--accent-soft);
-  }
-  .thesis-card > * {
-    grid-column: 2;
-  }
-  .thesis-card > .thesis-year {
-    grid-column: 1;
-    grid-row: 1 / span 3;
-    padding-top: 2px;
-  }
   .thesis-school {
     font-size: 0.8rem;
     font-weight: 500;
@@ -602,6 +653,88 @@
     opacity: 1;
     transform: none;
   }
+}
+
+/* The view moves opposite to the lens, so only the lens appears to travel. */
+@keyframes art-lens {
+  35% { transform: translate(-54px, -6px); }
+  70% { transform: translate(28px, 4px); }
+}
+@keyframes art-lens-view {
+  35% { transform: translate(54px, 6px); }
+  70% { transform: translate(-28px, -4px); }
+}
+@keyframes art-nudge {
+  50% { transform: translateX(4px); }
+}
+@keyframes art-rise {
+  15%, 30% { transform: scaleY(0); }
+  65% { transform: scaleY(1); }
+}
+@keyframes art-drop {
+  15% { opacity: 0; transform: none; }
+  16%, 60% { opacity: 0; transform: translateY(-26px); }
+  90% { opacity: 1; transform: translateY(2px); }
+}
+@keyframes art-appear {
+  from { opacity: 0; }
+}
+@keyframes art-sun {
+  45%, 55% { transform: translateX(-116px); }
+}
+@keyframes art-light {
+  45%, 55% { opacity: 0; }
+}
+@keyframes art-light-left {
+  45%, 55% { opacity: 1; }
+}
+@keyframes art-hop {
+  50% { transform: translateY(-4px); }
+}
+@keyframes art-grow {
+  from { opacity: 0; transform: scale(0); }
+}
+
+@keyframes art-up {
+  from { opacity: 0; transform: translateY(14px); }
+}
+@keyframes art-bar {
+  from { transform: scaleY(0); }
+}
+@keyframes art-beat {
+  25%, 75% { transform: scale(1.35); }
+  50% { transform: scale(1); }
+}
+@keyframes art-snap {
+  40%, 60% { transform: translateX(var(--x)); }
+}
+@keyframes art-person {
+  45%, 55% { transform: scale(0.6); }
+}
+@keyframes art-knob {
+  45%, 55% { transform: translateX(-50px); }
+}
+@keyframes art-track {
+  45%, 55% { transform: scaleX(0.24); }
+}
+@keyframes art-playhead {
+  from { transform: translateX(-94px); }
+}
+@keyframes art-ride {
+  from { opacity: 0; transform: translateX(-90px); }
+}
+@keyframes art-fan {
+  from { transform: translate(var(--x), var(--y)); }
+}
+@keyframes art-beam {
+  from { opacity: 0; transform: scale(0.1); }
+}
+@keyframes art-draw {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes art-ruler {
+  from { opacity: 0; transform: translateX(-40px); }
 }
 
 @media print {
@@ -666,12 +799,10 @@
     text-align: center;
   }
   .profile-photo {
-    display: flex;
-    justify-content: center;
-  }
-  .profile-photo img {
-    width: 140px;
-    height: 140px;
+    --stamp-border: 6px;
+    width: 144px;
+    height: 168px;
+    margin-inline: auto;
   }
   .profile-links {
     justify-content: center;
@@ -704,15 +835,18 @@
   .pub-item .pub-title {
     grid-column: 2;
     grid-row: 2;
-    line-height: 1.4;
+    font-size: 0.94rem;
+    line-height: 1.35;
   }
+  .thesis-school,
   .pub-authors,
   .pub-venue,
   .pub-item .pub-meta {
     grid-column: 1 / -1;
   }
+  .thesis-school,
   .pub-authors {
-    margin-top: var(--space-1);
+    margin-top: var(--space-2);
   }
   .pub-meta a,
   .profile-links a {
