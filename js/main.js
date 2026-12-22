@@ -76,9 +76,8 @@ if ('IntersectionObserver' in window && revealEls.length) {
   revealEls.forEach((el) => el.classList.add('visible'));
 }
 
-// --- Selected / All publications ---
+// --- Selected / all publications ---
 const pubListEl = document.getElementById('pub-list');
-const filterEl = document.querySelector('.pub-filter');
 if (pubListEl) {
   const items = [...pubListEl.querySelectorAll('.pub-item')];
 
@@ -92,34 +91,33 @@ if (pubListEl) {
     });
   };
 
-  const selectedCount = items.filter((i) => i.dataset.selected === 'true').length;
-  if (filterEl && selectedCount && selectedCount < items.length) {
-    const buttons = filterEl.querySelectorAll('button');
-    const allLink = document.createElement('button');
-    allLink.type = 'button';
-    allLink.className = 'pub-filter-all';
-    allLink.textContent = `Show all ${items.length} publications`;
-    pubListEl.after(allLink);
+  const extras = items.filter((i) => i.dataset.selected !== 'true');
+  if (extras.length && extras.length < items.length) {
+    const toggleAll = document.createElement('button');
+    toggleAll.type = 'button';
+    toggleAll.className = 'pub-toggle';
+    pubListEl.after(toggleAll);
 
-    const setFilter = (mode) => {
-      pubListEl.classList.toggle('only-selected', mode === 'selected');
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === mode)));
-      allLink.hidden = mode !== 'selected';
+    const showAll = (all) => {
+      pubListEl.classList.toggle('only-selected', !all);
+      toggleAll.textContent = all ? 'Show selected only' : `Show all ${items.length} publications`;
       // Rows hidden at load never intersected, so reveal them now.
-      if (mode === 'all') items.forEach((i) => i.classList.add('visible'));
+      if (all) items.forEach((i) => i.classList.add('visible'));
       markYears();
     };
-    buttons.forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.filter)));
-    allLink.addEventListener('click', (e) => {
-      setFilter('all');
-      // The button hides itself, so hand focus to the first newly shown paper.
-      // Only keyboard activation (detail 0) should scroll to it.
-      items.find((i) => i.dataset.selected !== 'true')
-        ?.querySelector('.pub-title a, .pub-meta a')
-        ?.focus({ preventScroll: e.detail > 0 });
+    toggleAll.addEventListener('click', (e) => {
+      const all = pubListEl.classList.contains('only-selected');
+      showAll(all);
+      if (all) {
+        // Continue from the first newly shown paper.
+        // Only keyboard activation (detail 0) should scroll to it.
+        extras[0].querySelector('.pub-title a')?.focus({ preventScroll: e.detail > 0 });
+      } else {
+        // The list just got much shorter: keep the button in view.
+        toggleAll.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
     });
-    filterEl.hidden = false;
-    setFilter('selected');
+    showAll(false);
   } else {
     markYears();
   }

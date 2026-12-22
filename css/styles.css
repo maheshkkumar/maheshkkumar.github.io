@@ -493,35 +493,7 @@
   .pub-list.only-selected .pub-item:not([data-selected="true"]) {
     display: none;
   }
-  .pub-filter {
-    display: inline-flex;
-    padding: 2px;
-    border: 1px solid var(--rule);
-    border-radius: 999px;
-    font-size: 0.78rem;
-  }
-  .pub-filter[hidden] {
-    display: none;
-  }
-  .pub-filter button {
-    padding: 0.2rem 0.75rem;
-    font: inherit;
-    font-weight: 500;
-    color: var(--text-secondary);
-    background: transparent;
-    border: none;
-    border-radius: 999px;
-    cursor: pointer;
-    transition: color var(--transition-fast), background-color var(--transition-fast);
-  }
-  .pub-filter button:hover {
-    color: var(--text);
-  }
-  .pub-filter button[aria-pressed="true"] {
-    color: var(--bg);
-    background: var(--accent);
-  }
-  .pub-filter-all {
+  .pub-toggle {
     display: block;
     margin: var(--space-4) auto 0;
     padding: var(--space-2) var(--space-3);
@@ -532,11 +504,8 @@
     border: none;
     cursor: pointer;
   }
-  .pub-filter-all:hover {
+  .pub-toggle:hover {
     color: var(--accent);
-  }
-  .pub-filter-all[hidden] {
-    display: none;
   }
 
   .pub-year {
@@ -644,13 +613,6 @@
     margin: 0 var(--space-2);
     color: var(--text-muted);
   }
-
-  .thesis-school {
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: var(--text-secondary);
-  }
-
 
   .site-footer {
     margin-top: var(--space-8);
@@ -775,8 +737,7 @@
   .pub-item.year-repeat .pub-year {
     visibility: visible;
   }
-  .pub-filter,
-  .pub-filter-all,
+  .pub-toggle,
   .pub-meta > span,
   .theme-toggle,
   .skip-link,
@@ -867,13 +828,11 @@
     font-size: 0.94rem;
     line-height: 1.35;
   }
-  .thesis-school,
   .pub-authors,
   .pub-foot,
   .pub-item .pub-meta {
     grid-column: 1 / -1;
   }
-  .thesis-school,
   .pub-authors {
     margin-top: var(--space-2);
   }
