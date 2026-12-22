@@ -123,6 +123,31 @@ if (pubListEl) {
   }
 }
 
+// --- List / Album view: the album shows every stamp as one sheet ---
+const pubHeader = document.querySelector('#publications .section-header');
+if (pubListEl && pubHeader) {
+  const views = document.createElement('div');
+  views.className = 'view-switch';
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', 'Publications view');
+  const buttons = ['List', 'Album'].map((name) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(name === 'List'));
+    button.addEventListener('click', () => {
+      const album = name === 'Album';
+      pubListEl.classList.toggle('album', album);
+      // Rows hidden in the short list never intersected, so reveal them now.
+      if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    });
+    return button;
+  });
+  views.append(...buttons);
+  pubHeader.append(views);
+}
+
 // --- Footer year ---
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
@@ -136,6 +161,16 @@ document.querySelectorAll('.pub-item').forEach((item) => {
   link.href = primary.href;
   link.rel = 'noopener noreferrer';
   link.textContent = title.textContent;
+  if (title.dataset.short) {
+    // Album view swaps the full title for a short one.
+    const full = document.createElement('span');
+    full.className = 'title-full';
+    full.textContent = title.textContent;
+    const short = document.createElement('span');
+    short.className = 'title-short';
+    short.textContent = title.dataset.short;
+    link.replaceChildren(full, short);
+  }
   title.replaceChildren(link);
 
   // Mouse/touch shortcut only: the title already provides the keyboard stop.

@@ -504,6 +504,33 @@
   .pub-toggle:hover {
     color: var(--accent);
   }
+  .title-short {
+    display: none;
+  }
+
+  .view-switch {
+    display: flex;
+    margin-right: calc(var(--space-2) * -1);
+  }
+  .view-switch button {
+    padding: var(--space-1) var(--space-2);
+    font: inherit;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .view-switch button:hover {
+    color: var(--accent);
+  }
+  .view-switch button[aria-pressed="true"] {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.4em;
+  }
 
   .pub-year {
     font-size: 0.75rem;
@@ -514,6 +541,7 @@
   }
   .pub-year {
     padding-top: 2px;
+    transition: none; /* the reduced-motion rule would otherwise delay visibility changes */
   }
 
   .pub-title {
@@ -738,6 +766,7 @@
     visibility: visible;
   }
   .pub-toggle,
+  .view-switch,
   .pub-meta > span,
   .theme-toggle,
   .skip-link,
@@ -847,8 +876,92 @@
   .profile-links a {
     padding-block: 0.6rem;
   }
+  .view-switch button {
+    padding-block: 0.6rem;
+    margin-block: -0.35rem;
+  }
   .profile-links {
     row-gap: 0;
     margin-top: var(--space-2);
+  }
+}
+
+/* Album view: every stamp on one sheet. Screen only, so printing keeps the full list.
+   Stamp sizes stay multiples of 8px, like the rows. */
+@media screen {
+  .pub-list.album {
+    --stamp-w: 200px;
+    --stamp-h: 128px;
+    display: grid;
+    grid-template-columns: repeat(3, var(--stamp-w));
+    justify-content: space-between;
+    gap: var(--space-8) var(--space-2);
+    padding-top: var(--space-4);
+  }
+  .album .pub-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin: 0;
+    padding: 0;
+  }
+  .album .pub-side,
+  .album .pub-body {
+    display: contents;
+  }
+  .album .pub-thumb {
+    width: var(--stamp-w);
+    height: var(--stamp-h);
+  }
+  .album .pub-item .pub-title {
+    margin: var(--space-2) 0 0;
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+  .album .pub-item .pub-year {
+    order: 1;
+    padding: 0;
+    visibility: visible;
+  }
+  .album .title-short {
+    display: inline;
+  }
+  .album .title-full,
+  .album .pub-authors,
+  .album .pub-foot,
+  .album + .pub-toggle {
+    display: none;
+  }
+}
+@media screen and (max-width: 680px) {
+  .pub-list.album {
+    --stamp-w: 160px;
+    --stamp-h: 104px;
+  }
+}
+@media screen and (max-width: 560px) {
+  .pub-list.album {
+    grid-template-columns: repeat(2, var(--stamp-w));
+    row-gap: var(--space-6);
+    --stamp-w: 216px;
+    --stamp-h: 136px;
+  }
+}
+@media screen and (max-width: 487px) {
+  .pub-list.album {
+    --stamp-w: 184px;
+    --stamp-h: 120px;
+  }
+}
+@media screen and (max-width: 423px) {
+  .pub-list.album {
+    --stamp-w: 160px;
+    --stamp-h: 104px;
+  }
+}
+@media screen and (max-width: 367px) {
+  .pub-list.album {
+    --stamp-w: 136px;
+    --stamp-h: 88px;
   }
 }
