@@ -335,7 +335,7 @@
     -webkit-mask: var(--stamp-mask);
     mask: var(--stamp-mask);
   }
-  .pub-item:has(.pub-title a):hover .pub-thumb {
+  .pub-thumb:hover {
     transform: rotate(-2deg) scale(1.04);
   }
 
@@ -357,7 +357,7 @@
     height: 100%;
     /* Halftone dots over a soft fade. */
     background:
-      radial-gradient(circle, color-mix(in srgb, var(--art-ink) 22%, transparent) 0.7px, transparent 1.1px) 0 0 / 4px 4px,
+      radial-gradient(circle, color-mix(in srgb, var(--art-ink) 10%, transparent) 0.7px, transparent 1.1px) 0 0 / 4px 4px,
       linear-gradient(160deg, color-mix(in srgb, #fff 38%, var(--art-bg)), var(--art-bg) 65%);
   }
   .art .bg { fill: var(--art-bg); }
@@ -392,10 +392,11 @@
   .art .lens { stroke: var(--art-ink); stroke-width: 5; }
   .art .lensh { stroke: var(--art-ink); stroke-width: 9; }
   .art .dash { stroke-dasharray: 3 4; }
-  /* Stamps act out their paper once on hover or keyboard focus.
+  /* Stamps act out their paper once when pointed at, or when
+     the title gets keyboard focus.
      On touch screens main.js adds .play as each stamp scrolls into view. */
   @media (prefers-reduced-motion: no-preference) {
-    .pub-item:is(:hover, :focus-within, .play) .art {
+    :is(.pub-thumb:hover, .pub-item.play, .pub-item:has(.pub-title a:focus-visible)) .art {
       .mv-lens { animation: art-lens 2.4s ease-in-out; }
       .mv-view { animation: art-lens-view 2.4s ease-in-out; }
       .mv-arrow { animation: art-nudge 0.5s ease-in-out; }
@@ -575,14 +576,23 @@
     font-weight: 650;
     color: var(--text);
   }
+  /* Venue and links share one quiet line. */
+  .pub-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
   .pub-venue {
     font-size: 0.8rem;
     font-weight: 500;
-    color: var(--text);
-    margin-top: var(--space-1);
+    color: var(--text-secondary);
+  }
+  .pub-venue::after {
+    content: "·";
+    margin: 0 var(--space-2);
+    color: var(--text-muted);
   }
   .pub-venue a {
-    color: var(--accent-strong);
     text-decoration: none;
   }
   .pub-venue a:hover {
@@ -611,10 +621,28 @@
     text-decoration: underline;
     text-underline-offset: 0.18em;
   }
+  .pub-cite {
+    padding: 0.375rem 0;
+    font: inherit;
+    font-weight: 500;
+    color: var(--accent-strong);
+    background: none;
+    border: none;
+    cursor: pointer;
+  }
+  .pub-cite:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.18em;
+  }
+  .pub-note {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
   .pub-meta > * + *::before {
-    content: "/";
+    content: "·";
     margin: 0 var(--space-2);
-    color: var(--rule-strong);
+    color: var(--text-muted);
   }
 
   .thesis-school {
@@ -749,6 +777,7 @@
   }
   .pub-filter,
   .pub-filter-all,
+  .pub-meta > span,
   .theme-toggle,
   .skip-link,
   .site-footer a {
@@ -840,7 +869,7 @@
   }
   .thesis-school,
   .pub-authors,
-  .pub-venue,
+  .pub-foot,
   .pub-item .pub-meta {
     grid-column: 1 / -1;
   }
@@ -849,6 +878,7 @@
     margin-top: var(--space-2);
   }
   .pub-meta a,
+  .pub-cite,
   .profile-links a {
     padding-block: 0.6rem;
   }

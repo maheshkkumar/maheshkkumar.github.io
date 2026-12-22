@@ -1,4 +1,6 @@
-// Main interactions: theme, reveal, title links.
+// Main interactions: theme, reveal, title links, citations.
+import { citations } from './citations.js';
+
 const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -148,6 +150,34 @@ document.querySelectorAll('.pub-item').forEach((item) => {
     art.replaceWith(stampLink);
     stampLink.append(art);
   }
+});
+
+// --- "Cite" copies the paper's BibTeX ---
+document.querySelectorAll('.pub-item').forEach((item) => {
+  const bibtex = citations[item.querySelector('.pub-thumb')?.dataset.art];
+  const meta = item.querySelector('.pub-meta');
+  if (!bibtex || !meta) return;
+  // The separator belongs to the wrapper so it isn't part of the button.
+  const wrap = document.createElement('span');
+  wrap.setAttribute('aria-live', 'polite');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'pub-cite';
+  button.title = 'Copy BibTeX';
+  button.textContent = 'Cite';
+  let timer;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bibtex);
+      button.textContent = 'BibTeX copied';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = 'Cite'; }, 1800);
+  });
+  wrap.append(button);
+  meta.append(wrap);
 });
 
 // --- Touch screens have no hover: play each stamp once as it scrolls into view ---
