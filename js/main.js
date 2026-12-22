@@ -1,4 +1,6 @@
-// Main interactions: theme, reveal, title links.
+// Main interactions: theme, reveal, title links, citations.
+import { citations } from './citations.js';
+
 const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
@@ -54,7 +56,7 @@ if ('IntersectionObserver' in window && revealEls.length) {
   groups.forEach((items) => {
     if (items.length > 1) {
       items.forEach((el, i) => {
-        if (i > 0 && i <= 5 && !el.classList.contains('reveal-delay-1')) {
+        if (i > 0 && i <= 5) {
           el.style.transitionDelay = `${Math.min(i * 60, 300)}ms`;
         }
       });
@@ -74,59 +76,83 @@ if ('IntersectionObserver' in window && revealEls.length) {
   revealEls.forEach((el) => el.classList.add('visible'));
 }
 
-// --- Collapse older publications behind a toggle ---
+// --- Selected / all publications ---
 const pubListEl = document.getElementById('pub-list');
 if (pubListEl) {
-  const older = [...pubListEl.querySelectorAll('.pub-item')].filter((i) => +i.dataset.year < 2022);
-  if (older.length) {
-    older.forEach((i) => i.classList.add('is-older'));
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'older-toggle';
-    const update = () => {
-      const open = pubListEl.classList.contains('show-older');
-      btn.textContent = open ? 'Show fewer publications' : `Show older publications (${older.length})`;
-      btn.setAttribute('aria-expanded', String(open));
-    };
-    btn.addEventListener('click', () => {
-      pubListEl.classList.toggle('show-older');
-      // Hidden rows never intersected, so reveal them on expand.
-      older.forEach((i) => i.classList.add('visible'));
-      update();
+  const items = [...pubListEl.querySelectorAll('.pub-item')];
+
+  // Show each year once: hide the label on rows that repeat the previous visible year.
+  const markYears = () => {
+    let prev = null;
+    items.forEach((item) => {
+      if (getComputedStyle(item).display === 'none') return;
+      item.classList.toggle('year-repeat', item.dataset.year === prev);
+      prev = item.dataset.year;
     });
-    update();
-    pubListEl.after(btn);
+  };
+
+  const extras = items.filter((i) => i.dataset.selected !== 'true');
+  if (extras.length && extras.length < items.length) {
+    const toggleAll = document.createElement('button');
+    toggleAll.type = 'button';
+    toggleAll.className = 'pub-toggle';
+    pubListEl.after(toggleAll);
+
+    const showAll = (all) => {
+      pubListEl.classList.toggle('only-selected', !all);
+      toggleAll.textContent = all ? 'Show selected only' : `Show all ${items.length} publications`;
+      // Rows hidden at load never intersected, so reveal them now.
+      if (all) items.forEach((i) => i.classList.add('visible'));
+      markYears();
+    };
+    toggleAll.addEventListener('click', (e) => {
+      const all = pubListEl.classList.contains('only-selected');
+      showAll(all);
+      if (all) {
+        // Continue from the first newly shown paper.
+        // Only keyboard activation (detail 0) should scroll to it.
+        extras[0].querySelector('.pub-title a')?.focus({ preventScroll: e.detail > 0 });
+      } else {
+        // The list just got much shorter: keep the button in view.
+        toggleAll.scrollIntoView({ block: 'center', behavior: 'instant' });
+      }
+    });
+    showAll(false);
+  } else {
+    markYears();
   }
 }
 
-// --- 3D tilt on the portrait (fine pointers only, no reduced motion) ---
-(function initTilt() {
-  const wrap = document.querySelector('.profile-photo');
-  const img = wrap?.querySelector('img');
-  if (!wrap || !img) return;
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  if (!window.matchMedia('(pointer: fine)').matches) return;
-  const MAX = 9;
-  wrap.addEventListener('mousemove', (e) => {
-    const r = wrap.getBoundingClientRect();
-    const px = (e.clientX - r.left) / r.width - 0.5;
-    const py = (e.clientY - r.top) / r.height - 0.5;
-    img.classList.add('tilting');
-    img.style.setProperty('--tilt-y', `${(px * MAX).toFixed(2)}deg`);
-    img.style.setProperty('--tilt-x', `${(-py * MAX).toFixed(2)}deg`);
+// --- List / Album view: the album shows every stamp as one sheet ---
+const pubHeader = document.querySelector('#publications .section-header');
+if (pubListEl && pubHeader) {
+  const views = document.createElement('div');
+  views.className = 'view-switch';
+  views.setAttribute('role', 'group');
+  views.setAttribute('aria-label', 'Publications view');
+  const buttons = ['List', 'Album'].map((name) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.setAttribute('aria-pressed', String(name === 'List'));
+    button.addEventListener('click', () => {
+      const album = name === 'Album';
+      pubListEl.classList.toggle('album', album);
+      // Rows hidden in the short list never intersected, so reveal them now.
+      if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
+      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+    });
+    return button;
   });
-  wrap.addEventListener('mouseleave', () => {
-    img.classList.remove('tilting');
-    img.style.removeProperty('--tilt-x');
-    img.style.removeProperty('--tilt-y');
-  });
-})();
+  views.append(...buttons);
+  pubHeader.append(views);
+}
 
 // --- Footer year ---
 const yearEl = document.getElementById('year');
 if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
-// --- Linkify publication titles to their primary link (paper/project) ---
+// --- Link each title and stamp to the row's primary link ---
 document.querySelectorAll('.pub-item').forEach((item) => {
   const title = item.querySelector('.pub-title');
   const primary = item.querySelector('.pub-meta a');
@@ -135,5 +161,66 @@ document.querySelectorAll('.pub-item').forEach((item) => {
   link.href = primary.href;
   link.rel = 'noopener noreferrer';
   link.textContent = title.textContent;
+  if (title.dataset.short) {
+    // Album view swaps the full title for a short one.
+    const full = document.createElement('span');
+    full.className = 'title-full';
+    full.textContent = title.textContent;
+    const short = document.createElement('span');
+    short.className = 'title-short';
+    short.textContent = title.dataset.short;
+    link.replaceChildren(full, short);
+  }
   title.replaceChildren(link);
+
+  // Mouse/touch shortcut only: the title already provides the keyboard stop.
+  const art = item.querySelector('.pub-thumb .art');
+  if (art) {
+    const stampLink = document.createElement('a');
+    stampLink.href = primary.href;
+    stampLink.rel = 'noopener noreferrer';
+    stampLink.tabIndex = -1;
+    art.replaceWith(stampLink);
+    stampLink.append(art);
+  }
 });
+
+// --- "Cite" copies the paper's BibTeX ---
+document.querySelectorAll('.pub-item').forEach((item) => {
+  const bibtex = citations[item.querySelector('.pub-thumb')?.dataset.art];
+  const meta = item.querySelector('.pub-meta');
+  if (!bibtex || !meta) return;
+  // The separator belongs to the wrapper so it isn't part of the button.
+  const wrap = document.createElement('span');
+  wrap.setAttribute('aria-live', 'polite');
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'pub-cite';
+  button.title = 'Copy BibTeX';
+  button.textContent = 'Cite';
+  let timer;
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(bibtex);
+      button.textContent = 'BibTeX copied';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { button.textContent = 'Cite'; }, 1800);
+  });
+  wrap.append(button);
+  meta.append(wrap);
+});
+
+// --- Touch screens have no hover: play each stamp once as it scrolls into view ---
+if ('IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
+  const stampObs = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      e.target.closest('.pub-item').classList.add('play');
+      stampObs.unobserve(e.target);
+    });
+  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.pub-item .pub-thumb').forEach((el) => stampObs.observe(el));
+}
