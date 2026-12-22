@@ -559,6 +559,12 @@
   .pub-title a:hover {
     text-decoration-color: var(--accent);
   }
+  .pub-summary {
+    margin-bottom: var(--space-1);
+    font-size: 0.9rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
   .pub-authors {
     font-size: 0.85rem;
     color: var(--text-secondary);
@@ -861,10 +867,14 @@
     font-size: 0.94rem;
     line-height: 1.35;
   }
+  .pub-summary,
   .pub-authors,
   .pub-foot,
   .pub-item .pub-meta {
     grid-column: 1 / -1;
+  }
+  .pub-summary {
+    margin: var(--space-2) 0 0;
   }
   .pub-authors {
     margin-top: var(--space-2);
@@ -925,6 +935,7 @@
     display: inline;
   }
   .album .title-full,
+  .album .pub-summary,
   .album .pub-authors,
   .album .pub-foot,
   .album + .pub-toggle {
