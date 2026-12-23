@@ -5,7 +5,7 @@ const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-const THEME_COLORS = { dark: '#12110e', light: '#f5f0e4' };
+const THEME_COLORS = { dark: '#1d1914', light: '#f5f0e4' };
 
 function applyTheme(next, persist = true) {
   root.setAttribute('data-theme', next);

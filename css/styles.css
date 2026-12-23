@@ -119,14 +119,14 @@
 
   [data-theme="dark"] {
     color-scheme: dark;
-    --bg: #12110e;
-    --text: #e9e9e4;
-    --text-secondary: #a9a9a1;
-    --text-muted: #85857d;
-    --accent: #86efac;
-    --accent-strong: #86efac;
-    --rule: #22221f;
-    --rule-strong: #3d3d37;
+    --bg: #1d1914;
+    --text: #efe7d8;
+    --text-secondary: #b9ae9a;
+    --text-muted: #998e7a;
+    --accent: #93c79b;
+    --accent-strong: #93c79b;
+    --rule: #332c23;
+    --rule-strong: #574c3c;
     --grain-opacity: 0.07;
     --stamp-paper: #e9e4d6;
     --stamp-shadow: rgb(0 0 0 / 0.6);
