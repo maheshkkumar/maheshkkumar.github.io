@@ -9,6 +9,15 @@ export const citations = {
   primaryClass = {cs.CV},
   url = {https://arxiv.org/abs/2612.31579}
 }`,
+  'renderweave': `@misc{nakhli2026renderweave,
+  title = {{RenderWeave: Toward Texture-Free Games through Object-Centric Neural Rendering}},
+  author = {Ramin Nakhli and Antoine Mercier and Mahesh Reddy and Ruan Erasmus and Fatih Porikli and Guillaume Berger},
+  year = {2026},
+  eprint = {2612.35623},
+  archivePrefix = {arXiv},
+  primaryClass = {cs.CV},
+  url = {https://arxiv.org/abs/2612.35623}
+}`,
   'magnifiq': `@inproceedings{reddy2026magnifiq,
   title = {{MagnifiQ: Patch-aware Text Guided Progressive Upscaling for High-Resolution Image Restoration}},
   author = {Mahesh Reddy and Yashesh Savani and Antoine Mercier and Hong Cai and Fatih Porikli and Guillaume Berger},
