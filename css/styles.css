@@ -61,7 +61,7 @@
     --space-12: 3rem;
     --space-16: 4rem;
 
-    --max-w-page: 700px;
+    --max-w-page: 800px;
     --gutter: 1.25rem;
 
     --transition-fast: 120ms ease;
@@ -937,6 +937,12 @@
   .album .pub-foot,
   .album + .pub-toggle {
     display: none;
+  }
+}
+@media screen and (min-width: 760px) {
+  .pub-list.album {
+    --stamp-w: 232px;
+    --stamp-h: 152px;
   }
 }
 @media screen and (max-width: 680px) {
