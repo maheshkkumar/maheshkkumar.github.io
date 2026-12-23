@@ -785,6 +785,19 @@
   }
 }
 
+/* Stamps glide between List and Album. The page stays clickable meanwhile. */
+.gliding::view-transition {
+  pointer-events: none;
+}
+.gliding::view-transition-group(*) {
+  animation-duration: 450ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.1, 1);
+}
+.gliding::view-transition-old(root),
+.gliding::view-transition-new(root) {
+  animation-duration: 250ms;
+}
+
 @media (max-width: 900px) {
   /* Scroll away with the header so it never covers titles. */
   .theme-toggle {

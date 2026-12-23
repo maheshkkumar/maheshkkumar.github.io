@@ -110,6 +110,38 @@ if (pubListEl) {
   }
 }
 
+// --- Stamps glide between List and Album (instant where unsupported or motion is reduced) ---
+let lastGlide = null;
+function glideStamps(update) {
+  if (!document.startViewTransition || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    update();
+    return;
+  }
+  const stamps = [...pubListEl.querySelectorAll('.pub-thumb')];
+  // Only stamps on screen take part, so nothing flies in from far down the page.
+  const nameVisible = () => stamps.forEach((stamp) => {
+    const { top, bottom, width } = stamp.getBoundingClientRect();
+    const onScreen = width > 0 && bottom > 0 && top < window.innerHeight;
+    stamp.style.viewTransitionName = onScreen ? `stamp-${stamp.dataset.art}` : '';
+  });
+  nameVisible();
+  root.classList.add('gliding');
+  const glide = document.startViewTransition(() => {
+    const before = new Set(stamps.filter((stamp) => stamp.style.viewTransitionName));
+    update();
+    nameVisible();
+    // Keep the name on stamps that leave the screen, so they glide out.
+    before.forEach((stamp) => { stamp.style.viewTransitionName = `stamp-${stamp.dataset.art}`; });
+  });
+  lastGlide = glide;
+  glide.ready.catch(() => { /* skipped, e.g. by a second click: the view still changes */ });
+  glide.finished.finally(() => {
+    if (lastGlide !== glide) return;
+    root.classList.remove('gliding');
+    stamps.forEach((stamp) => { stamp.style.viewTransitionName = ''; });
+  });
+}
+
 // --- List / Album view: the album shows every stamp as one sheet ---
 const pubHeader = document.querySelector('#publications .section-header');
 if (pubListEl && pubHeader) {
@@ -117,6 +149,7 @@ if (pubListEl && pubHeader) {
   views.className = 'view-switch';
   views.setAttribute('role', 'group');
   views.setAttribute('aria-label', 'Publications view');
+  let showingAlbum = false;
   const buttons = ['List', 'Album'].map((name) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -124,10 +157,15 @@ if (pubListEl && pubHeader) {
     button.setAttribute('aria-pressed', String(name === 'List'));
     button.addEventListener('click', () => {
       const album = name === 'Album';
-      pubListEl.classList.toggle('album', album);
-      // Rows hidden in the short list never intersected, so reveal them now.
-      if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      // The list itself changes a moment later, so remember the choice here.
+      if (album === showingAlbum) return;
+      showingAlbum = album;
+      glideStamps(() => {
+        pubListEl.classList.toggle('album', album);
+        // Rows hidden in the short list never intersected, so reveal them now.
+        if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      });
     });
     return button;
   });
