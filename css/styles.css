@@ -392,9 +392,9 @@
   .art .lensh { stroke: var(--art-ink); stroke-width: 9; }
   .art .dash { stroke-dasharray: 3 4; }
   .art .dash2 { stroke-dasharray: 2.5 3; }
-  /* Stamps act out their paper once when pointed at, or when
-     the title gets keyboard focus.
-     On touch screens main.js adds .play as each stamp scrolls into view. */
+  /* Stamps act out their paper when pointed at, or when the title gets
+     keyboard focus. main.js also adds .play for a moment when a stamp is
+     first seen, and across the sheet when Album opens. */
   @media (prefers-reduced-motion: no-preference) {
     :is(.pub-thumb:hover, .pub-item.play, .pub-item:has(.pub-title a:focus-visible)) .art {
       .mv-lens { animation: art-lens 2.4s ease-in-out; }
