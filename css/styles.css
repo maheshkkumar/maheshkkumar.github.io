@@ -275,12 +275,19 @@
   .profile-bio {
     font-size: 0.95rem;
     line-height: 1.7;
-    text-wrap: pretty;
+    text-wrap: balance;
     color: var(--text);
     max-width: 60ch;
   }
   .profile-bio .lead {
     color: var(--text);
+  }
+  .profile-edu {
+    margin-top: var(--space-2);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    text-wrap: balance;
+    color: var(--text-secondary);
   }
   .profile-links {
     display: flex;
@@ -486,16 +493,18 @@
   .pub-toggle {
     display: block;
     margin: var(--space-4) auto 0;
-    padding: var(--space-2) var(--space-3);
+    padding: var(--space-2) var(--space-5);
     font: inherit;
     font-size: 0.85rem;
     color: var(--text-secondary);
     background: transparent;
-    border: none;
+    border: 1px solid var(--rule-strong);
+    border-radius: 4px;
     cursor: pointer;
   }
   .pub-toggle:hover {
     color: var(--accent);
+    border-color: var(--accent);
   }
   .title-short {
     display: none;
@@ -832,9 +841,6 @@
     height: 168px;
     margin-inline: auto;
   }
-  .profile-bio {
-    text-wrap: balance;
-  }
   .profile-links {
     justify-content: center;
   }
@@ -846,7 +852,7 @@
     padding-block: var(--space-2);
   }
   .pub-foot {
-    --dot: 1rem;
+    --dot: 0.75rem;
   }
   .pub-body {
     display: contents;
@@ -888,6 +894,12 @@
   .profile-links {
     row-gap: 0;
     margin-top: var(--space-2);
+  }
+}
+
+@media (max-width: 380px) {
+  .pub-foot {
+    --dot: 0.55rem;
   }
 }
 

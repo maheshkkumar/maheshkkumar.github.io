@@ -78,6 +78,12 @@ if ('IntersectionObserver' in window && revealEls.length) {
 
 // --- Selected / all publications ---
 const pubListEl = document.getElementById('pub-list');
+// The heading says when only some papers are listed; Album always shows them all.
+function nameList() {
+  const { classList } = pubListEl;
+  const some = classList.contains('only-selected') && !classList.contains('album');
+  document.getElementById('pubs-heading').textContent = some ? 'Selected publications' : 'Publications';
+}
 if (pubListEl) {
   const items = [...pubListEl.querySelectorAll('.pub-item')];
 
@@ -90,6 +96,7 @@ if (pubListEl) {
 
     const showAll = (all) => {
       pubListEl.classList.toggle('only-selected', !all);
+      nameList();
       toggleAll.textContent = all ? 'Show selected only' : `Show all ${items.length} publications`;
       // Rows hidden at load never intersected, so reveal them now.
       if (all) items.forEach((i) => i.classList.add('visible'));
@@ -196,6 +203,7 @@ if (pubListEl && pubHeader) {
       showingAlbum = album;
       glideStamps(() => {
         pubListEl.classList.toggle('album', album);
+        nameList();
         // Rows hidden in the short list never intersected, so reveal them now.
         if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
         buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
