@@ -5,7 +5,7 @@ const root = document.documentElement;
 const toggle = document.getElementById('theme-toggle');
 const metaTheme = document.querySelector('meta[name="theme-color"]');
 
-const THEME_COLORS = { dark: '#12110e', light: '#f5f0e4' };
+const THEME_COLORS = { dark: '#1d1914', light: '#f5f0e4' };
 
 function applyTheme(next, persist = true) {
   root.setAttribute('data-theme', next);
@@ -78,18 +78,14 @@ if ('IntersectionObserver' in window && revealEls.length) {
 
 // --- Selected / all publications ---
 const pubListEl = document.getElementById('pub-list');
+// The heading says when only some papers are listed; Album always shows them all.
+function nameList() {
+  const { classList } = pubListEl;
+  const some = classList.contains('only-selected') && !classList.contains('album');
+  document.getElementById('pubs-heading').textContent = some ? 'Selected publications' : 'Publications';
+}
 if (pubListEl) {
   const items = [...pubListEl.querySelectorAll('.pub-item')];
-
-  // Show each year once: hide the label on rows that repeat the previous visible year.
-  const markYears = () => {
-    let prev = null;
-    items.forEach((item) => {
-      if (getComputedStyle(item).display === 'none') return;
-      item.classList.toggle('year-repeat', item.dataset.year === prev);
-      prev = item.dataset.year;
-    });
-  };
 
   const extras = items.filter((i) => i.dataset.selected !== 'true');
   if (extras.length && extras.length < items.length) {
@@ -100,10 +96,10 @@ if (pubListEl) {
 
     const showAll = (all) => {
       pubListEl.classList.toggle('only-selected', !all);
+      nameList();
       toggleAll.textContent = all ? 'Show selected only' : `Show all ${items.length} publications`;
       // Rows hidden at load never intersected, so reveal them now.
       if (all) items.forEach((i) => i.classList.add('visible'));
-      markYears();
     };
     toggleAll.addEventListener('click', (e) => {
       const all = pubListEl.classList.contains('only-selected');
@@ -118,9 +114,73 @@ if (pubListEl) {
       }
     });
     showAll(false);
-  } else {
-    markYears();
   }
+}
+
+// --- Stamps introduce themselves: each acts out its paper once when first seen ---
+const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+const INTRO_MS = 3600; // a little longer than the longest stamp animation
+const unseen = new Set(document.querySelectorAll('.pub-item .pub-thumb'));
+const fullyVisible = (stamp) => {
+  const { top, bottom, width } = stamp.getBoundingClientRect();
+  return width > 0 && top >= 0 && bottom <= window.innerHeight;
+};
+let stampObs = null;
+// Play the stamps one after another, then let go so hovering can replay them.
+function introduce(stamps, step) {
+  stamps.forEach((stamp, i) => {
+    unseen.delete(stamp);
+    stampObs?.unobserve(stamp);
+    if (calm.matches) return;
+    const item = stamp.closest('.pub-item');
+    setTimeout(() => {
+      if (item.classList.contains('play')) return;
+      item.classList.add('play');
+      setTimeout(() => item.classList.remove('play'), INTRO_MS);
+    }, i * step);
+  });
+}
+if ('IntersectionObserver' in window) {
+  stampObs = new IntersectionObserver((entries) => {
+    // While stamps glide between views, wait: they are introduced on landing.
+    if (root.classList.contains('gliding')) return;
+    introduce(entries.filter((e) => e.isIntersecting).map((e) => e.target), 200);
+  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
+  unseen.forEach((stamp) => stampObs.observe(stamp));
+}
+
+// --- Stamps glide between List and Album (instant where unsupported or motion is reduced) ---
+let lastGlide = null;
+function glideStamps(update, landed) {
+  if (!document.startViewTransition || calm.matches) {
+    update();
+    landed();
+    return;
+  }
+  const stamps = [...pubListEl.querySelectorAll('.pub-thumb')];
+  // Only stamps on screen take part, so nothing flies in from far down the page.
+  const nameVisible = () => stamps.forEach((stamp) => {
+    const { top, bottom, width } = stamp.getBoundingClientRect();
+    const onScreen = width > 0 && bottom > 0 && top < window.innerHeight;
+    stamp.style.viewTransitionName = onScreen ? `stamp-${stamp.dataset.art}` : '';
+  });
+  nameVisible();
+  root.classList.add('gliding');
+  const glide = document.startViewTransition(() => {
+    const before = new Set(stamps.filter((stamp) => stamp.style.viewTransitionName));
+    update();
+    nameVisible();
+    // Keep the name on stamps that leave the screen, so they glide out.
+    before.forEach((stamp) => { stamp.style.viewTransitionName = `stamp-${stamp.dataset.art}`; });
+  });
+  lastGlide = glide;
+  glide.ready.catch(() => { /* skipped, e.g. by a second click: the view still changes */ });
+  glide.finished.finally(() => {
+    if (lastGlide !== glide) return;
+    root.classList.remove('gliding');
+    stamps.forEach((stamp) => { stamp.style.viewTransitionName = ''; });
+    landed();
+  });
 }
 
 // --- List / Album view: the album shows every stamp as one sheet ---
@@ -130,6 +190,7 @@ if (pubListEl && pubHeader) {
   views.className = 'view-switch';
   views.setAttribute('role', 'group');
   views.setAttribute('aria-label', 'Publications view');
+  let showingAlbum = false;
   const buttons = ['List', 'Album'].map((name) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -137,10 +198,20 @@ if (pubListEl && pubHeader) {
     button.setAttribute('aria-pressed', String(name === 'List'));
     button.addEventListener('click', () => {
       const album = name === 'Album';
-      pubListEl.classList.toggle('album', album);
-      // Rows hidden in the short list never intersected, so reveal them now.
-      if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
-      buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      // The list itself changes a moment later, so remember the choice here.
+      if (album === showingAlbum) return;
+      showingAlbum = album;
+      glideStamps(() => {
+        pubListEl.classList.toggle('album', album);
+        nameList();
+        // Rows hidden in the short list never intersected, so reveal them now.
+        if (album) pubListEl.querySelectorAll('.pub-item').forEach((i) => i.classList.add('visible'));
+        buttons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      }, () => {
+        // A quick wave across the album; back in the list, only stamps not seen yet.
+        const stamps = [...pubListEl.querySelectorAll('.pub-thumb')].filter(fullyVisible);
+        introduce(album ? stamps : stamps.filter((stamp) => unseen.has(stamp)), 90);
+      });
     });
     return button;
   });
@@ -212,15 +283,3 @@ document.querySelectorAll('.pub-item').forEach((item) => {
   wrap.append(button);
   meta.append(wrap);
 });
-
-// --- Touch screens have no hover: play each stamp once as it scrolls into view ---
-if ('IntersectionObserver' in window && window.matchMedia('(hover: none)').matches) {
-  const stampObs = new IntersectionObserver((entries) => {
-    entries.forEach((e) => {
-      if (!e.isIntersecting) return;
-      e.target.closest('.pub-item').classList.add('play');
-      stampObs.unobserve(e.target);
-    });
-  }, { threshold: 1, rootMargin: '0px 0px -12% 0px' });
-  document.querySelectorAll('.pub-item .pub-thumb').forEach((el) => stampObs.observe(el));
-}
