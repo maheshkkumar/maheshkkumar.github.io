@@ -303,12 +303,9 @@
   }
 
   /* --- Publication rows with thumbnails --- */
-  /* Desktop: year | thumbnail | text. The year shows once per year group. */
+  /* Desktop: thumbnail | text. */
   .pub-side {
     display: contents;
-  }
-  .pub-item.year-repeat .pub-year {
-    visibility: hidden;
   }
   /* Each paper is a postage stamp: perforated paper around a two-ink print.
      Width and height must be multiples of 8px so the perforations meet at the corners. */
@@ -478,7 +475,7 @@
 
   .pub-item {
     display: grid;
-    grid-template-columns: 2.75rem 160px 1fr;
+    grid-template-columns: 160px 1fr;
     gap: var(--space-4);
     padding: var(--space-4) var(--space-3);
     margin: 0 calc(var(--space-3) * -1);
@@ -528,15 +525,14 @@
     text-underline-offset: 0.4em;
   }
 
+  /* Shown under each stamp in Album view; the list has the year beside the venue. */
   .pub-year {
+    display: none;
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.02em;
     color: var(--text-muted);
-  }
-  .pub-year {
-    padding-top: 2px;
   }
 
   .pub-title {
@@ -762,9 +758,6 @@
   .pub-list.only-selected .pub-item {
     display: grid !important;
   }
-  .pub-item.year-repeat .pub-year {
-    visibility: visible;
-  }
   .pub-toggle,
   .view-switch,
   .pub-meta > span,
@@ -792,9 +785,16 @@
   }
 }
 
+@media (max-width: 900px) {
+  /* Scroll away with the header so it never covers titles. */
+  .theme-toggle {
+    position: absolute;
+  }
+}
+
 @media (max-width: 680px) {
   .pub-item {
-    grid-template-columns: 2.75rem 136px 1fr;
+    grid-template-columns: 136px 1fr;
   }
   .pub-thumb {
     --stamp-border: 5px;
@@ -804,10 +804,6 @@
 }
 
 @media (max-width: 560px) {
-  /* Scroll away with the header so it never covers titles. */
-  .theme-toggle {
-    position: absolute;
-  }
   .profile {
     grid-template-columns: 1fr;
     gap: var(--space-5);
@@ -829,7 +825,7 @@
   .profile-links {
     justify-content: center;
   }
-  /* Thumbnail beside year + title; the remaining lines run full width. */
+  /* Thumbnail beside the title; the remaining lines run full width. */
   .pub-item {
     grid-template-columns: 112px 1fr;
     grid-template-rows: auto 1fr;
@@ -848,18 +844,9 @@
     width: 112px;
     height: 72px;
   }
-  .pub-year {
-    grid-column: 2;
-    grid-row: 1;
-    padding-top: 0;
-    line-height: 1.3;
-  }
-  .pub-item.year-repeat .pub-year {
-    visibility: visible;
-  }
   .pub-item .pub-title {
     grid-column: 2;
-    grid-row: 2;
+    grid-row: 1 / span 2;
     font-size: 0.94rem;
     line-height: 1.35;
   }
@@ -925,8 +912,7 @@
   }
   .album .pub-item .pub-year {
     order: 1;
-    padding: 0;
-    visibility: visible;
+    display: block;
   }
   .album .title-short {
     display: inline;

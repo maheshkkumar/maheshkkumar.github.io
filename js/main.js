@@ -81,16 +81,6 @@ const pubListEl = document.getElementById('pub-list');
 if (pubListEl) {
   const items = [...pubListEl.querySelectorAll('.pub-item')];
 
-  // Show each year once: hide the label on rows that repeat the previous visible year.
-  const markYears = () => {
-    let prev = null;
-    items.forEach((item) => {
-      if (getComputedStyle(item).display === 'none') return;
-      item.classList.toggle('year-repeat', item.dataset.year === prev);
-      prev = item.dataset.year;
-    });
-  };
-
   const extras = items.filter((i) => i.dataset.selected !== 'true');
   if (extras.length && extras.length < items.length) {
     const toggleAll = document.createElement('button');
@@ -103,7 +93,6 @@ if (pubListEl) {
       toggleAll.textContent = all ? 'Show selected only' : `Show all ${items.length} publications`;
       // Rows hidden at load never intersected, so reveal them now.
       if (all) items.forEach((i) => i.classList.add('visible'));
-      markYears();
     };
     toggleAll.addEventListener('click', (e) => {
       const all = pubListEl.classList.contains('only-selected');
@@ -118,8 +107,6 @@ if (pubListEl) {
       }
     });
     showAll(false);
-  } else {
-    markYears();
   }
 }
 
